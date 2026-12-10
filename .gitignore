@@ -1,7 +1,7 @@
 # host test: large generated traces and local binaries (the reports and pictures are kept)
-kedip/firmware/host_test/out/*.txt
-kedip/firmware/host_test/out/*.exe
-kedip/firmware/host_test/out/*.pdb
-kedip/firmware/host_test/Adafruit_GFX_Library/
+clink/firmware/host_test/out/*.txt
+clink/firmware/host_test/out/*.exe
+clink/firmware/host_test/out/*.pdb
+clink/firmware/host_test/Adafruit_GFX_Library/
 __pycache__/
 *.pyc

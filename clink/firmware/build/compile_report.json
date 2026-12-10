@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-10",
+  "tool": "arduino-cli 1.6.0",
+  "board": "esp32:esp32:esp32c3, USB CDC On Boot enabled",
+  "esp32_core": "3.3.13",
+  "libraries": {
+    "Adafruit SSD1306": "2.5.18",
+    "Adafruit GFX Library": "2.0.0",
+    "Adafruit BusIO": "1.17.4"
+  },
+  "arduino_cli_output": [
+    "Sketch uses 1028759 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
+    "Global variables use 38468 bytes (11%) of dynamic memory, leaving 289212 bytes for local variables. Maximum is 327680 bytes."
+  ],
+  "program_bytes": 1028759,
+  "program_percent": 78,
+  "partition_bytes": 1310720,
+  "global_bytes": 38468,
+  "run_on_hardware": false,
+  "mochi": {
+    "build_flag": "-DCLINK_BOARD_MOCHI=1",
+    "arduino_cli_output": [
+      "Sketch uses 1028065 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
+      "Global variables use 38188 bytes (11%) of dynamic memory, leaving 289492 bytes for local variables. Maximum is 327680 bytes."
+    ],
+    "program_bytes": 1028065,
+    "program_percent": 78,
+    "global_bytes": 38188,
+    "run_on_hardware": false
+  },
+  "binaries": {
+    "clink_pet_app.bin": {
+      "bytes": 1028928,
+      "sha256": "42927721f4f73bdb27133f84937652f38b13540e76ed8fdf2657e7c7d5f9e991"
+    },
+    "clink_pet_merged_0x0.bin": {
+      "bytes": 4194304,
+      "sha256": "6283db819a7161f52d806d2cf7e4ef2479a441ea16853fd75950615c6548cbaa"
+    },
+    "clink_pet_mochi_app.bin": {
+      "bytes": 1028240,
+      "sha256": "e94a011781aae3c1c465597d6cc309052067c5c2693d675a5ef5bdb29456523f"
+    },
+    "clink_pet_mochi_merged_0x0.bin": {
+      "bytes": 4194304,
+      "sha256": "f579348570fdb3ce11423e8a0c77ac1d819e392e9cc01c2013e578ffcee27108"
+    }
+  }
+}

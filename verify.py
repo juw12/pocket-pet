@@ -8,9 +8,9 @@ A step whose tool is missing is reported as SKIP with the reason. A skip is neve
 Nothing here can test the real pet: no hardware has been built. See "What is not proven" in README.md.
 
 Tools for --full (each one optional, set by environment variable or found on the path):
-    KEDIP_CXX          C++ compiler for the host test, e.g. g++ or clang++ (or zig via KEDIP_ZIG)
-    KEDIP_GFX          src folder of Adafruit GFX Library 2.0.0
-    KEDIP_ARDUINO_CLI  arduino-cli with the esp32 core 3.x and "Adafruit SSD1306" installed
+    CLINK_CXX          C++ compiler for the host test, e.g. g++ or clang++ (or zig via CLINK_ZIG)
+    CLINK_GFX          src folder of Adafruit GFX Library 2.0.0
+    CLINK_ARDUINO_CLI  arduino-cli with the esp32 core 3.x and "Adafruit SSD1306" installed
     simulator page     the Python package playwright, and Chrome, Edge or Playwright's Chromium
     CAD checks         the Python package cadquery-ocp (import OCP)
 """
@@ -27,9 +27,9 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent
 FULL = "--full" in sys.argv[1:]
 QUIET = 0x08000000 if os.name == "nt" else 0
-NODE = os.environ.get("KEDIP_NODE") or shutil.which("node") or "node"
-HOST = ROOT / "kedip" / "firmware" / "host_test"
-DOCS = [ROOT / "README.md", ROOT / "kedip" / "docs" / "BUILD.md"]
+NODE = os.environ.get("CLINK_NODE") or shutil.which("node") or "node"
+HOST = ROOT / "clink" / "firmware" / "host_test"
+DOCS = [ROOT / "README.md", ROOT / "clink" / "docs" / "BUILD.md"]
 FILE_ENDINGS = (".md", ".py", ".csv", ".json", ".js", ".ino", ".h", ".cpp", ".html", ".stl", ".step", ".bin", ".png")
 results = []
 facts = {}
@@ -53,9 +53,9 @@ def load(path):
 def check_rules():
     name = "behaviour rules (simulator copy)"
     try:
-        code, output = run([NODE, ROOT / "kedip" / "simulator" / "test_core.js"], timeout=300)
+        code, output = run([NODE, ROOT / "clink" / "simulator" / "test_core.js"], timeout=300)
     except FileNotFoundError:
-        return record(name, "SKIP", "node is not installed (set KEDIP_NODE)")
+        return record(name, "SKIP", "node is not installed (set CLINK_NODE)")
     passed = len(re.findall(r"^ok\s", output, re.M))
     total = passed + len(re.findall(r"^(not ok|FAIL)", output, re.M))
     facts["rule_checks"] = passed
@@ -66,12 +66,12 @@ def check_rules():
 def check_cross_check():
     name = "firmware files against simulator"
     if FULL:
-        have_compiler = bool(os.environ.get("KEDIP_CXX") or os.environ.get("KEDIP_ZIG") or shutil.which("zig"))
-        gfx = pathlib.Path(os.environ.get("KEDIP_GFX") or HOST / "Adafruit_GFX_Library" / "src")
+        have_compiler = bool(os.environ.get("CLINK_CXX") or os.environ.get("CLINK_ZIG") or shutil.which("zig"))
+        gfx = pathlib.Path(os.environ.get("CLINK_GFX") or HOST / "Adafruit_GFX_Library" / "src")
         if not have_compiler:
-            record(name + " (re-run)", "SKIP", "no compiler: set KEDIP_CXX to g++ or clang++")
+            record(name + " (re-run)", "SKIP", "no compiler: set CLINK_CXX to g++ or clang++")
         elif not (gfx / "Adafruit_GFX.cpp").exists():
-            record(name + " (re-run)", "SKIP", "Adafruit GFX Library 2.0.0 not found: set KEDIP_GFX")
+            record(name + " (re-run)", "SKIP", "Adafruit GFX Library 2.0.0 not found: set CLINK_GFX")
         else:
             code, output = run([sys.executable, HOST / "run_host_test.py", "build", "scripts", "run", "compare"],
                                cwd=HOST, timeout=3600)
@@ -99,8 +99,8 @@ def check_cross_check():
 def check_console():
     name = "settings console rules (meet, pins)"
     if FULL:
-        if not (os.environ.get("KEDIP_CXX") or os.environ.get("KEDIP_ZIG") or shutil.which("zig")):
-            record(name + " (re-run)", "SKIP", "no compiler: set KEDIP_CXX to g++ or clang++")
+        if not (os.environ.get("CLINK_CXX") or os.environ.get("CLINK_ZIG") or shutil.which("zig")):
+            record(name + " (re-run)", "SKIP", "no compiler: set CLINK_CXX to g++ or clang++")
         else:
             code, output = run([sys.executable, HOST / "run_host_test.py", "console"], cwd=HOST, timeout=900)
             record(name + " (re-run)", "PASS" if code == 0 else "FAIL",
@@ -117,16 +117,16 @@ def check_console():
 
 def check_simulator_page():
     name = "simulator page in a browser"
-    script = ROOT / "kedip" / "simulator" / "check_page.py"
+    script = ROOT / "clink" / "simulator" / "check_page.py"
     if FULL:
         code, output = run([sys.executable, script], timeout=900)
         if code == 2:
             record(name + " (re-run)", "SKIP", output.strip().splitlines()[-1][-200:] if output.strip() else "no browser tool")
         else:
             record(name + " (re-run)", "PASS" if code == 0 else "FAIL", output.strip()[-300:])
-    report_path = ROOT / "kedip" / "simulator" / "out" / "page_report.json"
+    report_path = ROOT / "clink" / "simulator" / "out" / "page_report.json"
     if not report_path.exists():
-        return record(name, "FAIL", "no report: run python kedip/simulator/check_page.py")
+        return record(name, "FAIL", "no report: run python clink/simulator/check_page.py")
     report = load(report_path)
     facts["page_checks"] = report["checks"]
     good = report["pass"] and not report["failed"] and len(report["loads"]) == 10 and len(report["taps"]) == 2
@@ -138,7 +138,7 @@ def check_simulator_page():
 def check_cad():
     name = "shell CAD checks"
     if FULL:
-        probe = "import sys; sys.path.insert(0, 'kedip/cad'); import build_pet, json; " \
+        probe = "import sys; sys.path.insert(0, 'clink/cad'); import build_pet, json; " \
                 "r = build_pet.build(export=False)[5]; " \
                 "print('CADJSON' + json.dumps([r['pass'], sum(c['ok'] for c in r['checks']), len(r['checks'])]))"
         code, output = run([sys.executable, "-c", probe], timeout=1800)
@@ -150,7 +150,7 @@ def check_cad():
             record(name + " (re-run)", "PASS" if passed else "FAIL", f"{good_count} of {total}, rebuilt from the script just now")
         else:
             record(name + " (re-run)", "FAIL", output[-400:])
-    report = load(ROOT / "kedip" / "cad" / "out" / "check_report.json")
+    report = load(ROOT / "clink" / "cad" / "out" / "check_report.json")
     good_count = sum(1 for item in report["checks"] if item["ok"])
     facts["cad_checks"] = good_count
     record(name, "PASS" if report["pass"] and good_count == len(report["checks"]) else "FAIL",
@@ -159,17 +159,17 @@ def check_cad():
 
 def check_compile():
     name = "firmware compiles for the ESP32-C3"
-    report = load(ROOT / "kedip" / "firmware" / "build" / "compile_report.json")
+    report = load(ROOT / "clink" / "firmware" / "build" / "compile_report.json")
     facts["program_bytes"] = report["program_bytes"]
     if FULL:
-        cli = os.environ.get("KEDIP_ARDUINO_CLI") or shutil.which("arduino-cli")
+        cli = os.environ.get("CLINK_ARDUINO_CLI") or shutil.which("arduino-cli")
         if not cli:
-            record(name + " (re-run)", "SKIP", "arduino-cli not found: set KEDIP_ARDUINO_CLI")
+            record(name + " (re-run)", "SKIP", "arduino-cli not found: set CLINK_ARDUINO_CLI")
         else:
             with tempfile.TemporaryDirectory() as scratch:
-                build_dir = os.environ.get("KEDIP_BUILD_PATH") or scratch
+                build_dir = os.environ.get("CLINK_BUILD_PATH") or scratch
                 code, output = run([cli, "compile", "--fqbn", "esp32:esp32:esp32c3:CDCOnBoot=cdc",
-                                    "--build-path", build_dir, ROOT / "kedip" / "firmware" / "kedip_pet"], timeout=3600)
+                                    "--build-path", build_dir, ROOT / "clink" / "firmware" / "clink_pet"], timeout=3600)
             found = re.search(r"Sketch uses (\d+) bytes", output)
             if code == 0 and found:
                 size = int(found.group(1))
@@ -179,7 +179,7 @@ def check_compile():
                        + ("" if same else " (different core or library version?)"))
             else:
                 record(name + " (re-run)", "FAIL", output[-400:])
-    binary = ROOT / "kedip" / "firmware" / "build" / "kedip_pet_app.bin"
+    binary = ROOT / "clink" / "firmware" / "build" / "clink_pet_app.bin"
     mochi = report.get("mochi", {})
     good = (report["program_bytes"] < report["partition_bytes"] and binary.exists()
             and 0 < mochi.get("program_bytes", 0) < report["partition_bytes"])
@@ -190,8 +190,8 @@ def check_compile():
 
 def check_flasher():
     name = "flasher page points at the stored binaries"
-    build = ROOT / "kedip" / "firmware" / "build"
-    flash = ROOT / "kedip" / "flash"
+    build = ROOT / "clink" / "firmware" / "build"
+    flash = ROOT / "clink" / "flash"
     stored = load(build / "compile_report.json").get("binaries", {})
     problems = []
     for file_name, facts_of_file in stored.items():
@@ -212,7 +212,7 @@ def check_flasher():
             elif part["offset"] != 0 or target.stat().st_size != 4 * 1024 * 1024:
                 problems.append(f"{manifest_path.name}: expected one 4 MB image at offset 0")
     if len(manifests) < 2:
-        problems.append("expected two manifests in kedip/flash")
+        problems.append("expected two manifests in clink/flash")
     record(name, "FAIL" if problems else "PASS", "; ".join(problems)
            or f"{len(stored)} binaries match their SHA-256, {len(manifests)} manifests resolve; never flashed to a board")
 

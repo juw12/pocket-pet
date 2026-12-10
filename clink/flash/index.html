@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink - put it on a board</title>
+<meta name="description" content="Flash the Clink pocket pet firmware to an ESP32-C3 board from the browser. Works with the ready-made Mochi desk boards.">
+<style>
+  /* Same look as ../simulator/ (see ../design.md): hang-tag header, condensed caps + serif, one red. */
+  :root {
+    --bg: #e9dfc8; --panel: #fffdf6; --text: #1d2a44; --muted: #4c556b; --ink: #1d2a44;
+    --accent: #c9252c; --on-accent: #fffdf6; --band: #c9252c; --press: #8a161b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161b27; --panel: #202738; --text: #f3ecd9; --muted: #b9b6ab; --ink: #f3ecd9;
+      --accent: #ff7a70; --on-accent: #202738; --band: #a81e25; --press: #b8443c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  h1, h2, p, ol, dl { margin: 0; }
+  h1, h2, button, .spec, dt, .back {
+    font-family: Bahnschrift, "Arial Narrow", "Roboto Condensed", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+    font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.05em; }
+  a { color: inherit; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.93em; border: 1px solid var(--muted);
+    border-radius: 3px; padding: 0 4px; white-space: nowrap; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 14px 12px 32px; }
+  header { position: relative; background: var(--band); color: #fffdf6; padding: 46px 16px 14px;
+    border-radius: 14px 14px 0 0; }
+  header::before { content: ""; position: absolute; left: 50%; top: 12px; width: 56px; height: 18px; margin-left: -28px;
+    border-radius: 9px; background: var(--bg); }
+  .back { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; padding: 6px 0; }
+  h1 { font-size: 44px; line-height: 0.95; font-weight: 700; }
+  header p { margin-top: 8px; max-width: 52ch; }
+  .spec { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0;
+    letter-spacing: 0.08em; font-size: 13px; }
+  .spec li { padding: 0 10px; border-left: 2px solid #fffdf6; line-height: 1.2; }
+  .spec li:first-child { padding-left: 0; border-left: 0; }
+  main { background: var(--panel); border-radius: 0 0 14px 14px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    padding: 4px 16px 18px; }
+  main > section, main > .boards, main > .warn { margin-top: 14px; }
+  .warn { border: 2px solid var(--accent); border-radius: 4px; padding: 10px 12px; }
+  .boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .board { display: flex; flex-direction: column; min-width: 0; padding: 12px; border: 2px dashed var(--muted);
+    border-radius: 12px; }
+  h2 { font-size: 17px; font-weight: 700; }
+  .board p, .steps p, .note p { margin-top: 6px; }
+  dl { margin-top: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 14px; }
+  dt { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); padding-top: 2px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  esp-web-install-button { display: block; margin-top: auto; padding-top: 14px; }
+  button.primary { width: 100%; min-height: 56px; padding: 8px 12px; font-weight: 700; font-size: 19px; cursor: pointer;
+    touch-action: manipulation; color: var(--on-accent); background: var(--accent); border: 2px solid var(--accent);
+    border-radius: 4px; box-shadow: 0 5px 0 var(--press); margin-bottom: 5px; }
+  button.primary:active { transform: translateY(5px); box-shadow: none; }
+  button.primary:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .fallback { display: block; margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .steps, .note { border-top: 2px solid var(--ink); padding-top: 12px; }
+  ol { list-style: none; counter-reset: step; margin-top: 8px; padding: 0; display: grid; gap: 8px; }
+  ol li { counter-increment: step; position: relative; padding-left: 34px; }
+  ol li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px;
+    border: 2px solid var(--ink); border-radius: 50%; text-align: center; font: 700 13px/20px Bahnschrift, "Arial Narrow", sans-serif; }
+  .small { color: var(--muted); font-size: 13.5px; }
+  .steps .small { margin-top: 10px; }
+  footer { margin-top: 14px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 520px) {
+    .spec { display: grid; gap: 3px; }
+    .spec li { padding: 0; border-left: 0; }
+  }
+  @media (min-width: 760px) {
+    .wrap { padding: 28px 24px 48px; }
+    header { padding: 56px 28px 20px; }
+    h1 { font-size: 72px; }
+    main { padding: 10px 28px 28px; }
+    main > section, main > .boards, main > .warn { margin-top: 18px; }
+    .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .board { padding: 16px; }
+  }
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../simulator/">Clink: try it in the browser</a>
+  <h1>Put it on a board</h1>
+  <p>Flash the firmware from this page. You need Chrome or Edge on a computer and a USB data cable.</p>
+  <ul class="spec">
+    <li>ESP32-C3</li>
+    <li>0.96 inch screen</li>
+    <li>Never run on a real board</li>
+  </ul>
+</header>
+<main>
+
+  <p class="warn"><b>Nobody has run this on a real board yet.</b> If you try it, you are the first test.
+  Flashing erases what is on the board now, so keep a copy of your old firmware if you want it back.</p>
+
+  <div class="boards">
+    <section class="board">
+      <h2>Ready-made Mochi board</h2>
+      <p>An ESP32-C3 SuperMini with a 0.96 inch screen, sold already wired. No soldering.</p>
+      <dl>
+        <dt>Screen</dt><dd>SDA on GPIO20, SCL on GPIO21 (the other way round is tried too)</dd>
+        <dt>Touch pad</dt><dd>GPIO1, optional</dd>
+        <dt>Shake, motor</dt><dd>not needed</dd>
+      </dl>
+      <esp-web-install-button manifest="manifest_mochi.json">
+        <button slot="activate" class="primary">Install on a Mochi board</button>
+        <span slot="unsupported" class="fallback">This browser cannot talk to USB devices. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="fallback">This page must be opened over https to flash.</span>
+      </esp-web-install-button>
+    </section>
+
+    <section class="board">
+      <h2>Pocket shell wiring</h2>
+      <p>The pet from the build guide, wired by hand, with a shake switch and a buzz motor.</p>
+      <dl>
+        <dt>Screen</dt><dd>SDA on GPIO6, SCL on GPIO7</dd>
+        <dt>Touch pad</dt><dd>GPIO3</dd>
+        <dt>Shake, motor</dt><dd>GPIO4 and GPIO10</dd>
+      </dl>
+      <esp-web-install-button manifest="manifest_shell.json">
+        <button slot="activate" class="primary">Install on the pocket pet</button>
+        <span slot="unsupported" class="fallback">This browser cannot talk to USB devices. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="fallback">This page must be opened over https to flash.</span>
+      </esp-web-install-button>
+    </section>
+  </div>
+
+  <section class="steps">
+    <h2>Make two Mochi boards meet</h2>
+    <ol>
+      <li>Flash both boards.</li>
+      <li>Put them a hand's width apart and plug both in at the same moment, for example on one power strip.
+        Each calls for friends for 8 seconds after power-on.</li>
+      <li>If they found each other, both show hearts and remember it. Hold the touch pad to see the friend count.</li>
+      <li>Missed it? Double tap the touch pad on both boards within a few seconds. A double tap is this board's shake.</li>
+    </ol>
+    <p class="small">One tap is a pat. After 45 seconds with no touch the screen turns off; touch wakes it. A board
+    without a touch pad stays off until you unplug it and plug it in again.</p>
+    <p class="small">Nothing appears on the screen? The on-board light blinks fast when no screen is found. Your
+    board may use other pins. No rebuild needed: press the install button again and choose "Logs &amp; Console"
+    (or open any serial monitor at 115200), then type <code>?</code> then Enter to see the pins in use. <code>pins 8 9 1</code> sets screen SDA, screen SCL and
+    the touch pin and restarts the board; <code>pins default</code> goes back. Take the numbers from the seller's
+    listing or the labels on the board: the firmware does not search by itself. The full list is in the
+    <a href="https://github.com/juw12/pocket-pet/blob/main/clink/docs/BUILD.md#mochi-boards">build guide</a>.
+    These commands pass a rule test on a PC and have never run on a board.</p>
+  </section>
+
+  <section class="note">
+    <h2>Tell me what happened</h2>
+    <p>Worked or not, a short note helps more than anything else in this project:
+    <a href="https://github.com/juw12/pocket-pet/issues/new?title=I+flashed+a+board&amp;body=Board%3A%0AWhere+I+bought+it%3A%0AScreen+came+on%3A+yes+%2F+no%0ATwo+boards+met%3A+yes+%2F+no+%2F+only+one+board%0AHow+far+apart+they+still+met%3A%0ANotes%3A">open a note on GitHub</a>.</p>
+  </section>
+
+</main>
+  <footer>
+    <a href="../simulator/">Try the pet in the browser first</a> ·
+    <a href="https://github.com/juw12/pocket-pet/blob/main/clink/docs/BUILD.md">Build guide</a> ·
+    <a href="https://github.com/juw12/pocket-pet">Source (MIT)</a> ·
+    Flashing uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> 10.5.2, loaded from unpkg.com.
+  </footer>
+</div>
+</body>
+</html>

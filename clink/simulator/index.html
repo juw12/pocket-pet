@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clink - a pocket pet that makes friends (simulator)</title>
+<meta name="description" content="Two pocket pets with animated eyes. Shake them together and they become friends. Runs the same rules as the firmware.">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  h1, h2, p { margin: 0; }
+  canvas.body { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
+  canvas.zoom { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #000; }
+  button { font: inherit; color: var(--text); cursor: pointer; touch-action: manipulation; min-height: 40px; }
+  .pet { position: relative; min-width: 0; }
+  .buttons { display: flex; gap: 6px; }
+  .buttons button { flex: 1 1 0; min-width: 0; padding: 6px 2px; }
+  .status { min-height: 3em; color: var(--muted); }
+  .status b { color: var(--text); }
+  .newface { position: absolute; right: 8px; top: 8px; white-space: nowrap; pointer-events: none; }
+  .newface[hidden], .want[hidden] { display: none; }
+  .faces { display: flex; gap: 6px; }
+  .face { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; background: #05070a; }
+  .face canvas { display: block; width: 100%; height: auto; opacity: 0.18; }
+  .face span { position: absolute; right: 4px; bottom: 0; font-size: 11px; font-weight: 700; color: #d5d9e2; }
+  .face.got canvas { opacity: 1; }
+  .face.got span { display: none; }
+  .face.pop { animation: pop 0.9s ease-out; }
+  @keyframes pop { 0% { transform: scale(0.7); } 55% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .face.pop { animation: none; } }
+  button.primary { width: 100%; min-height: 56px; }
+  button.primary small { display: block; }
+  #hint { min-height: 1.5em; }
+  .want .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .want a { flex: 1 1 130px; min-height: 44px; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: var(--text); padding: 6px 10px; }
+  .want small { display: block; color: var(--muted); }
+  label { display: block; color: var(--muted); }
+  label b { color: var(--text); }
+  input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+  summary { cursor: pointer; padding: 6px 0; }
+  .hints { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; color: var(--muted); }
+  .hints li { display: flex; gap: 8px; align-items: flex-start; }
+  .hints svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #log { color: var(--muted); max-height: 130px; overflow: auto; overflow-wrap: anywhere; }
+  .note { color: var(--muted); }
+  .note a { color: inherit; }
+  button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, canvas:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px; }
+  :root {
+    --bg: #e9dfc8; --panel: #fffdf6; --hole: #e9dfc8; --text: #1d2a44; --muted: #4c556b; --ink: #1d2a44;
+    --accent: #c9252c; --focus: #1d2a44; --band: #c9252c; --press: #8a161b;
+    --shell-a: #8fd3c7; --shell-a-tab: #63b3a5; --shell-b: #f4b4a0; --shell-b-tab: #d88e77;
+  }
+  :root[data-theme=dark] {
+    --bg: #161b27; --panel: #202738; --hole: #161b27; --text: #f3ecd9; --muted: #b9b6ab; --ink: #f3ecd9;
+    --accent: #ff7a70; --focus: #f3ecd9; --band: #a81e25; --press: #b8443c;
+    --shell-a: #8fd3c7; --shell-a-tab: #63b3a5; --shell-b: #f4b4a0; --shell-b-tab: #d88e77;
+  }
+  body { font: 15px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  h1, h2, button, summary, .newface, .want a {
+    font-family: Bahnschrift, "Arial Narrow", "Roboto Condensed", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+    font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.05em; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 12px 32px; }
+  header { position: relative; display: flex; gap: 12px; align-items: flex-end; background: var(--band); color: #fffdf6;
+    padding: 46px 16px 14px; border-radius: 14px 14px 0 0; }
+  header::before { content: ""; position: absolute; left: 50%; top: 12px; width: 56px; height: 18px; margin-left: -28px;
+    border-radius: 9px; background: var(--bg); }
+  .brand { flex: 1; min-width: 0; }
+  h1 { font-size: 56px; line-height: 0.9; font-weight: 700; }
+  .brand p { margin-top: 8px; max-width: 46ch; }
+  #theme { background: transparent; color: #fffdf6; border-color: #fffdf6; }
+  .spec { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0;
+    font-family: Bahnschrift, "Arial Narrow", "Roboto Condensed", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+    font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; }
+  .spec li { padding: 0 10px; border-left: 2px solid #fffdf6; line-height: 1.2; }
+  .spec li:first-child { padding-left: 0; border-left: 0; }
+  h2 { font-size: 15px; font-weight: 700; }
+  button { background: var(--panel); border: 2px solid var(--ink); border-radius: 4px; padding: 6px 12px; font-weight: 700; font-size: 14px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel); border-radius: 0 0 14px 14px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+  .stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; align-items: start; }
+  .pet { padding: 8px; border: 2px dashed var(--muted); border-radius: 12px; }
+  canvas.zoom { margin-top: 6px; border-radius: 4px; }
+  .buttons { margin-top: 8px; }
+  .status { margin-top: 8px; font-size: 13.5px; }
+  .faces { margin-top: 6px; }
+  .face { border: 2px solid var(--muted); border-radius: 4px; }
+  .face.got { border-color: var(--accent); }
+  .newface { background: var(--accent); color: var(--panel); font-weight: 700; padding: 6px 10px; border-radius: 50%;
+    transform: rotate(8deg); }
+  .side { padding: 4px 16px 18px; display: grid; gap: 14px; align-content: start; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-size: 24px; min-height: 60px;
+    box-shadow: 0 5px 0 var(--press); margin-bottom: 5px; }
+  button.primary:active { transform: translateY(5px); box-shadow: none; }
+  button.primary small { font-size: 13px; letter-spacing: 0.02em; text-transform: none; font-weight: 400;
+    font-family: Georgia, "Times New Roman", serif; }
+  #hint { margin-top: 10px; font-style: italic; }
+  .want { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 12px 0; }
+  .want p { margin-bottom: 8px; }
+  .want a { border: 2px solid var(--ink); border-radius: 4px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .want small { margin-top: 8px; font-size: 13px; }
+  .dials { display: grid; gap: 10px; }
+  label { font-size: 13.5px; }
+  summary { font-weight: 700; font-size: 15px; }
+  .hints, #log, .note { font-size: 13.5px; }
+  @media (min-width: 900px) {
+    .wrap { padding: 28px 24px 48px; }
+    header { padding: 56px 28px 20px; }
+    h1 { font-size: 96px; }
+    main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .stage { padding: 24px; gap: 16px; }
+    .pet { padding: 14px; }
+    .side { padding: 24px 28px 24px 4px; }
+  }
+  @media (max-width: 520px) {
+    .spec { display: grid; gap: 3px; }
+    .spec li { padding: 0; border-left: 0; }
+  }
+  @media (max-width: 420px) {
+    .buttons { gap: 4px; }
+    .buttons button { font-size: 11.5px; letter-spacing: 0; padding: 6px 0; }
+    .newface { top: 36px; right: 6px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <h1>Clink</h1>
+    <p>A pocket pet that makes friends. Shake two together and they remember each other. No app.</p>
+    <ul class="spec">
+      <li>45.6 x 48.3 x 19.5 mm</li>
+      <li>Parts Rp 160,800</li>
+      <li>Open design, not for sale</li>
+    </ul>
+  </div>
+  <button id="theme" aria-label="Switch between light and dark">Dark</button>
+</header>
+<main>
+  <div class="stage">
+    <section class="pet" id="petA"></section>
+    <section class="pet" id="petB"></section>
+  </div>
+  <aside class="side">
+    <div class="go">
+      <button class="primary" id="shakeBoth">Shake both</button>
+      <p id="hint" aria-live="polite"></p>
+    </div>
+    <div class="want" id="want" hidden>
+      <p>The Mochi-style boards on sale (Rp 96,000-350,000) show a face, alone. This firmware lets two of them meet.</p>
+      <div class="links">
+        <a href="../flash/">Put it on two boards</a>
+        <a href="https://github.com/juw12/pocket-pet/blob/main/clink/docs/BUILD.md">Build one: parts Rp 160,800</a>
+        <a href="https://github.com/juw12/pocket-pet#how-this-differs">How it compares</a>
+      </div>
+      <small>Simulated only: never run on a real board. Not for sale.</small>
+    </div>
+    <div class="dials">
+      <label>Distance between the two: <b id="distanceText"></b>
+        <input type="range" id="distance" min="2" max="300" value="10">
+      </label>
+      <button id="resetBoth">Start over</button>
+    </div>
+    <details>
+    <summary>More to try</summary>
+    <ul class="hints">
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.5"/><circle cx="9" cy="9" r="6.5"/></svg><span>Tap a pet's head to pat it. Hold shows its friend count.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="1.8"/><path d="M4.8 4.8a6 6 0 0 0 0 8.4M13.2 4.8a6 6 0 0 1 0 8.4M3 15L15 3"/></svg><span>Shake one alone: it calls, nobody answers, it looks sad.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14M5 6L2 9l3 3M13 6l3 3-3 3"/></svg><span>Slide to 150 cm and shake both: too far, no meeting.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14 11.2A6.2 6.2 0 1 1 6.8 4a4.8 4.8 0 0 0 7.2 7.2z"/></svg><span>Leave them alone: sleepy at 20 s, asleep at about 46 s.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="2.5" width="6" height="13" rx="1.5"/><path d="M2.8 6.5v5M15.2 6.5v5"/></svg><span>On a phone, shake the phone itself. Keyboard: space.</span></li>
+    </ul>
+    </details>
+    <details>
+      <summary>Event log</summary>
+      <div id="log"></div>
+    </details>
+    <p class="note">Same rules as the pet's firmware: 698,831 behaviour results and 3,652 screen frames matched
+      in a PC test. Drawn to scale from the CAD (45.6 x 48.3 mm). The distance slider is a toy formula.
+      Build-it-yourself, not for sale.
+      <a href="https://github.com/juw12/pocket-pet#readme">How it is built and what is proven</a></p>
+  </aside>
+</main>
+</div>
+
+<script src="clink_core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { Mood, MOOD_NAMES, K, MILESTONES, Brain, Gfx, Eyes, makeRandom, SCREEN_W, SCREEN_H } = window.Clink;
+  // The faces a pet learns, straight from the rule table: wink at 1 friend, star at 3, cat at 5.
+  const FACES = MILESTONES.map((entry) => ({ at: entry[0], mood: entry[1], name: MOOD_NAMES[entry[1]].toLowerCase() }));
+  const MM = 8;            // canvas pixels per millimetre
+  const BODY_W = 45.6;     // from clink/cad/build_pet.py
+  const BODY_H = 37.6;
+  const ACTIVE_W = 21.744; // OLED lit area
+  const ACTIVE_H = 10.864;
+  const random = makeRandom(Date.now());
+  const logBox = document.getElementById('log');
+  const hint = document.getElementById('hint');
+  const primary = document.getElementById('shakeBoth');
+  const want = document.getElementById('want');
+
+  // A still picture of one face, drawn by the same eye engine as the pet's screen.
+  function faceCanvas(mood) {
+    const eyes = new Eyes();
+    const gfx = new Gfx();
+    eyes.setMood(mood);
+    for (let step = 0; step < 30; step++) eyes.update(step * 33, () => 0.5);
+    eyes.draw(gfx, 990, 0);
+    const canvas = document.createElement('canvas');
+    canvas.width = SCREEN_W;
+    canvas.height = SCREEN_H;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(SCREEN_W, SCREEN_H);
+    for (let i = 0; i < gfx.buffer.length; i++) {
+      const on = gfx.buffer[i];
+      img.data[i * 4] = on ? 120 : 3;
+      img.data[i * 4 + 1] = on ? 232 : 5;
+      img.data[i * 4 + 2] = on ? 255 : 8;
+      img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  // ---- theme: follows the device, the button overrides it for this visit
+  const root = document.documentElement;
+  const themeButton = document.getElementById('theme');
+  let panelColour = '#ffffff';
+  let shellLine = '';
+  let shells = [['#9fe6c9', '#6fbf9f'], ['#ffc9a8', '#e09a72']];
+  function setTheme(name) {
+    root.setAttribute('data-theme', name);
+    themeButton.textContent = name === 'dark' ? 'Light' : 'Dark';
+    const style = getComputedStyle(root);
+    const read = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
+    panelColour = read('--hole', read('--panel', '#ffffff'));
+    shellLine = read('--shell-line', '');
+    shells = [[read('--shell-a', '#9fe6c9'), read('--shell-a-tab', '#6fbf9f')],
+              [read('--shell-b', '#ffc9a8'), read('--shell-b-tab', '#e09a72')]];
+  }
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  setTheme(darkQuery.matches ? 'dark' : 'light');
+  darkQuery.addEventListener('change', (event) => setTheme(event.matches ? 'dark' : 'light'));
+  themeButton.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+  function log(text) {
+    const line = document.createElement('div');
+    line.textContent = new Date().toLocaleTimeString() + '  ' + text;
+    logBox.prepend(line);
+  }
+
+  function makePet(hostId, name, id, shellIndex) {
+    const host = document.getElementById(hostId);
+    host.innerHTML =
+      '<h2>' + name + '</h2>' +
+      '<canvas class="body" width="388" height="400" role="button" tabindex="0" aria-label="Pat ' + name + '"></canvas>' +
+      '<canvas class="zoom" width="128" height="64" aria-label="' + name + ' screen, enlarged"></canvas>' +
+      '<div class="buttons">' +
+      '<button data-act="pat">Pat</button>' +
+      '<button data-act="hold">Hold</button>' +
+      '<button data-act="shake">Shake</button>' +
+      '</div><div class="status"></div>' +
+      '<div class="faces" role="img"></div><div class="newface" hidden></div>';
+    const pet = {
+      name: name,
+      id: id,
+      brain: new Brain(id),
+      eyes: new Eyes(),
+      gfx: new Gfx(),
+      asleep: false,
+      buzzUntil: 0,
+      body: host.querySelector('canvas.body'),
+      zoom: host.querySelector('canvas.zoom'),
+      status: host.querySelector('.status'),
+      faces: host.querySelector('.faces'),
+      newface: host.querySelector('.newface'),
+      badges: [],
+      lastFriends: 0,
+      lastFaces: '',
+      toastUntil: 0,
+      shellIndex: shellIndex,
+      screen: document.createElement('canvas'),
+      strangers: 0,
+    };
+    pet.screen.width = SCREEN_W;
+    pet.screen.height = SCREEN_H;
+    pet.brain.begin(performance.now(), false);
+    FACES.forEach((face) => {
+      const badge = document.createElement('div');
+      badge.className = 'face';
+      badge.appendChild(faceCanvas(face.mood));
+      const need = document.createElement('span');
+      need.textContent = face.at;
+      badge.appendChild(need);
+      pet.faces.appendChild(badge);
+      pet.badges.push(badge);
+    });
+    host.querySelector('.buttons').addEventListener('click', (event) => {
+      const act = event.target.getAttribute('data-act');
+      if (act) doAction(pet, act);
+    });
+    pet.body.addEventListener('click', () => doAction(pet, 'pat'));
+    pet.body.addEventListener('keydown', (event) => {
+      if (event.code === 'Enter') doAction(pet, 'pat');
+    });
+    return pet;
+  }
+
+  function wake(pet, now, peek) {
+    pet.asleep = false;
+    pet.brain.begin(now, peek);
+    log(pet.name + ' wakes up' + (peek ? ' (shake peek)' : ''));
+  }
+
+  function doAction(pet, act) {
+    const now = performance.now();
+    if (pet.asleep) {
+      wake(pet, now, act === 'shake');
+      if (act !== 'stranger') return;
+    }
+    if (act === 'pat') pet.brain.touch(now);
+    if (act === 'hold') pet.brain.hold(now);
+    if (act === 'shake') pet.brain.shake(now);
+    if (act === 'stranger') {
+      pet.strangers += 1;
+      const strangerId = 0xf0000000 + pet.brain.selfId * 1000 + pet.strangers;
+      pet.brain.shake(now);
+      pet.brain.beacon(strangerId, K.FLAG_CALLING, -30, now);
+      pet.brain.beacon(strangerId, K.FLAG_CALLING, -30, now + 1);
+    }
+  }
+
+  const pets = [
+    makePet('petA', 'Pet A', 0xa11ce, 0),
+    makePet('petB', 'Pet B', 0xb0b0, 1),
+  ];
+
+  const distanceInput = document.getElementById('distance');
+  const distanceText = document.getElementById('distanceText');
+  function rssiNow() {
+    const cm = Number(distanceInput.value);
+    return Math.round(-30 - 20 * Math.log10(cm / 5));
+  }
+  function closeEnough() {
+    return rssiNow() >= K.MEET_RSSI;
+  }
+  function showDistance() {
+    distanceText.textContent = distanceInput.value + ' cm, ' + (closeEnough() ? 'close enough' : 'too far to meet');
+  }
+  distanceInput.addEventListener('input', showDistance);
+  showDistance();
+
+  let lastShakeAt = -1e9;
+  function shakeBoth() {
+    lastShakeAt = performance.now();
+    pets.forEach((pet) => doAction(pet, 'shake'));
+  }
+  function knowEachOther() {
+    return pets[0].brain.friends.indexOf(pets[1].id) !== -1 && pets[1].brain.friends.indexOf(pets[0].id) !== -1;
+  }
+  function mostFriends() {
+    return Math.max(pets[0].brain.friendCount, pets[1].brain.friendCount);
+  }
+  // The big button always does the next thing: first the two meet, then each tap brings a new pet
+  // until the last face is unlocked.
+  function nextFace() {
+    return knowEachOther() ? FACES.find((face) => face.at > mostFriends()) : undefined;
+  }
+  function primaryAction() {
+    if (nextFace()) {
+      lastShakeAt = performance.now();
+      pets.forEach((pet) => doAction(pet, 'stranger'));
+    } else {
+      shakeBoth();
+    }
+  }
+  primary.addEventListener('click', primaryAction);
+  document.getElementById('resetBoth').addEventListener('click', () => {
+    const now = performance.now();
+    pets.forEach((pet) => {
+      pet.brain = new Brain(pet.id);
+      pet.brain.begin(now, false);
+      pet.asleep = false;
+      pet.strangers = 0;
+    });
+    want.hidden = true;
+    log('both pets forgot their friends');
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.code === 'Space' && event.target.tagName !== 'BUTTON' && event.target.tagName !== 'SUMMARY') {
+      event.preventDefault();
+      primaryAction();
+    }
+  });
+
+  // Shaking the phone shakes both pets. A resting phone reads about 9.8 m/s2; a shake swings well past that.
+  window.addEventListener('devicemotion', (event) => {
+    const a = event.accelerationIncludingGravity;
+    if (!a || a.x === null) return;
+    const size = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    if (Math.abs(size - 9.8) > 12 && performance.now() - lastShakeAt > 1500) primaryAction();
+  });
+
+  function hintText() {
+    const friends = mostFriends();
+    const known = knowEachOther();
+    if (pets.every((pet) => pet.asleep)) return 'Asleep to save the battery. A shake wakes them.';
+    if (!known && pets.some((pet) => !pet.asleep && pet.brain.calling)) {
+      return closeEnough()
+        ? 'Calling each other by radio.'
+        : 'Calling, but ' + distanceInput.value + ' cm is too far.';
+    }
+    if (!known) {
+      return closeEnough()
+        ? 'One tap: they find each other by radio.'
+        : distanceInput.value + ' cm apart is too far. Slide them closer.';
+    }
+    if (friends < 3) return 'Friends. Both learned to wink.';
+    if (friends < 5) return 'Star eyes unlocked.';
+    return 'All faces unlocked: wink, star and cat.';
+  }
+
+  function roundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawBody(pet, now) {
+    const ctx = pet.body.getContext('2d');
+    const jitter = now < pet.buzzUntil ? Math.sin(now / 12) * 2 : 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pet.body.width, pet.body.height);
+    ctx.translate(pet.body.width / 2 + jitter, 68);
+    const w = BODY_W * MM;
+    const h = BODY_H * MM;
+
+    // Outline numbers below are the CAD parameters (mm): ears, feet, lanyard tab, window.
+    const [shell, tab] = shells[pet.shellIndex];
+    const shapes = (paint) => {
+      ctx.fillStyle = tab;
+      roundedRect(ctx, -4.5 * MM, -7.2 * MM, 9 * MM, 9 * MM, 10); // lanyard tab on the lid
+      paint();
+      ctx.fillStyle = shell;
+      [-1, 1].forEach((side) => {
+        ctx.beginPath(); // ear: base 13 +/- 6.5, tip 7.7 up and 1.5 outward
+        ctx.moveTo(side * 6.5 * MM, 12);
+        ctx.lineTo(side * 14.5 * MM, -7.7 * MM);
+        ctx.lineTo(side * 19.5 * MM, 12);
+        ctx.closePath();
+        paint();
+        roundedRect(ctx, side * 13 * MM - 4.5 * MM, h - 14, 9 * MM, 14 + 3.5 * MM, 10); // foot
+        paint();
+      });
+      roundedRect(ctx, -w / 2, 0, w, h, 6.8 * MM);
+      paint();
+    };
+    if (shellLine) { // ink outline: stroke every part first, then fill on top so inner lines vanish
+      ctx.strokeStyle = shellLine;
+      ctx.lineWidth = 9;
+      ctx.lineJoin = 'round';
+      shapes(() => ctx.stroke());
+    }
+    shapes(() => ctx.fill());
+    ctx.fillStyle = panelColour;
+    ctx.beginPath();
+    ctx.arc(0, -3.9 * MM, 1.75 * MM, 0, 2 * Math.PI); // lanyard hole
+    ctx.fill();
+    if (shellLine) {
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    const winW = (ACTIVE_W + 1.8) * MM;
+    const winH = (ACTIVE_H + 3.2) * MM;
+    const winY = h / 2 - 2 * MM - winH / 2; // window sits 2 mm above the body centre
+    ctx.fillStyle = '#05070a';
+    ctx.fillRect(-winW / 2, winY, winW, winH);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pet.screen, -ACTIVE_W * MM / 2, winY + (winH - ACTIVE_H * MM) / 2, ACTIVE_W * MM, ACTIVE_H * MM);
+  }
+
+  function drawScreen(pet, now) {
+    const ctx = pet.screen.getContext('2d');
+    const img = ctx.createImageData(SCREEN_W, SCREEN_H);
+    if (!pet.asleep) {
+      pet.eyes.setMood(pet.brain.mood);
+      pet.eyes.update(now, random);
+      pet.eyes.draw(pet.gfx, now, pet.brain.friendCount);
+    } else {
+      pet.gfx.clear();
+    }
+    for (let i = 0; i < pet.gfx.buffer.length; i++) {
+      const on = pet.gfx.buffer[i];
+      img.data[i * 4] = on ? 120 : 3;
+      img.data[i * 4 + 1] = on ? 232 : 5;
+      img.data[i * 4 + 2] = on ? 255 : 8;
+      img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    pet.zoom.getContext('2d').drawImage(pet.screen, 0, 0);
+  }
+
+  // Badges under each pet light up as faces are unlocked; a new one also gets a label for a few seconds.
+  function showFaces(pet, now) {
+    const count = pet.brain.friendCount;
+    if (count > pet.lastFriends) {
+      const index = FACES.findIndex((face) => face.at === count);
+      if (index !== -1) {
+        pet.newface.textContent = 'New: ' + FACES[index].name;
+        pet.newface.hidden = false;
+        pet.toastUntil = now + 8500; // hearts 3.5 s, friend count 2 s, then the new face for 3 s
+        pet.badges[index].classList.remove('pop');
+        void pet.badges[index].offsetWidth;
+        pet.badges[index].classList.add('pop');
+      }
+    }
+    if (count < pet.lastFriends || (!pet.newface.hidden && now >= pet.toastUntil)) pet.newface.hidden = true;
+    pet.lastFriends = count;
+    const have = pet.brain.unlockedMoods();
+    const key = have.join(',');
+    if (key !== pet.lastFaces) {
+      pet.lastFaces = key;
+      const names = [];
+      FACES.forEach((face, index) => {
+        const got = have.indexOf(face.mood) !== -1;
+        pet.badges[index].classList.toggle('got', got);
+        names.push(face.name + (got ? ' unlocked' : ' at ' + face.at + ' friends'));
+      });
+      pet.faces.setAttribute('aria-label', 'Faces: ' + names.join(', '));
+    }
+  }
+
+  let lastBeaconAt = 0;
+  let lastHint = '';
+  let lastLabel = 'Shake both';
+  function faceGoal(pet) {
+    const next = FACES.find((face) => face.at > pet.brain.friendCount);
+    return next ? 'next face at ' + next.at : 'all faces';
+  }
+  function frame() {
+    const now = performance.now();
+    if (now - lastBeaconAt >= K.BEACON_MS) {
+      lastBeaconAt = now;
+      const rssi = rssiNow();
+      pets.forEach((sender) => {
+        if (sender.asleep || !sender.brain.calling) return;
+        pets.forEach((receiver) => {
+          if (receiver === sender || receiver.asleep) return;
+          const before = receiver.brain.friendCount;
+          if (receiver.brain.beacon(sender.brain.selfId, K.FLAG_CALLING, rssi, now)) {
+            log(receiver.name + ' met ' + sender.name +
+              (receiver.brain.friendCount > before ? ' - new friend!' : ' - old friend'));
+          }
+        });
+      });
+    }
+    pets.forEach((pet) => {
+      if (!pet.asleep) {
+        pet.brain.tick(now, random);
+        if (pet.brain.hapticPulses) {
+          pet.buzzUntil = now + 180 * pet.brain.hapticPulses;
+          pet.brain.hapticPulses = 0;
+        }
+        pet.brain.dirty = false;
+        if (pet.brain.wantsSleep) {
+          pet.asleep = true;
+          log(pet.name + ' fell asleep (deep sleep on the real pet)');
+        }
+      }
+      drawScreen(pet, now);
+      drawBody(pet, now);
+      const html = (pet.asleep
+        ? '<b>asleep</b>, tap to wake'
+        : '<b>' + MOOD_NAMES[pet.brain.mood].toLowerCase() + '</b>' + (pet.brain.calling ? ' &middot; calling' : '')) +
+        '<br>friends <b>' + pet.brain.friendCount + '</b> &middot; ' + faceGoal(pet);
+      if (pet.lastHtml !== html) {
+        pet.lastHtml = html;
+        pet.status.innerHTML = html;
+      }
+      showFaces(pet, now);
+    });
+    const upcoming = nextFace();
+    const label = upcoming
+      ? 'Meet a new pet<small>' + (upcoming.at - mostFriends()) + ' more for ' + upcoming.name + ' eyes</small>'
+      : 'Shake both';
+    if (label !== lastLabel) {
+      lastLabel = label;
+      primary.innerHTML = label;
+    }
+    if (want.hidden && knowEachOther()) want.hidden = false;
+    const text = hintText();
+    if (text !== lastHint) {
+      lastHint = text;
+      hint.textContent = text;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
