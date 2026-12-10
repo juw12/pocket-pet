@@ -146,6 +146,7 @@
    "checks": {
     "box hidden before the first meeting": true,
     "big button at least 48 px tall": true,
+    "face badges named wink, star, cat": true,
     "one tap: both have 1 friend within 6 s": true,
     "1 friends: wink badge lit and label shown": true,
     "box shown after the first meeting": true,
@@ -155,9 +156,13 @@
     "button reads Shake both again after 5 friends": true,
     "no sideways scroll at any stage": true,
     "start over clears friends, badges and the box": true,
+    "150 cm: hint says too far": true,
+    "150 cm: both called, nobody answered, 0 friends": true,
+    "back to 10 cm: one tap and they meet": true,
     "no script error": true
    },
-   "met_after_s": 0.3
+   "met_after_s": 0.1,
+   "unanswered_after_s": 2.3
   },
   {
    "theme": "light",
@@ -172,6 +177,7 @@
    "checks": {
     "box hidden before the first meeting": true,
     "big button at least 48 px tall": true,
+    "face badges named wink, star, cat": true,
     "one tap: both have 1 friend within 6 s": true,
     "1 friends: wink badge lit and label shown": true,
     "box shown after the first meeting": true,
@@ -181,13 +187,17 @@
     "button reads Shake both again after 5 friends": true,
     "no sideways scroll at any stage": true,
     "start over clears friends, badges and the box": true,
+    "150 cm: hint says too far": true,
+    "150 cm: both called, nobody answered, 0 friends": true,
+    "back to 10 cm: one tap and they meet": true,
     "no script error": true
    },
-   "met_after_s": 0.3
+   "met_after_s": 0.1,
+   "unanswered_after_s": 2.3
   }
  ],
  "browser": "chrome 158.0.8127.108",
- "checks": 74,
+ "checks": 82,
  "failed": [],
  "pass": true
 }

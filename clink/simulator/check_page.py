@@ -14,6 +14,9 @@ Checked at 390 px light and 1440 px dark, tapping only the big button:
   taps 2-3: 3 friends, star badge.  taps 4-5: 5 friends, cat badge.  The button then reads "Shake both" again.
   the "build your own" box is hidden before the first meeting and shown after it, with three links
   at least 44 px tall; "Start over" clears friends, badges and the box.
+  then the "Try 150 cm apart" button: both pets call, the hint says too far, then "Nobody answered", and
+  both still have 0 friends; "Back to 10 cm" and one tap on the big button: they meet again.
+  each face badge carries its name: wink, star, cat.
 """
 import datetime
 import json
@@ -55,7 +58,10 @@ STATE = """
     const label = pet.querySelector('.newface');
     return {
       friends: Number((pet.querySelector('.status').textContent.match(/friends\\s*(\\d+)/) || [0, -1])[1]),
+      mood: (pet.querySelector('.status b') || { textContent: '' }).textContent,
+      names: [...pet.querySelectorAll('.face em')].map((caption) => caption.textContent),
       label: label && !label.hidden ? label.textContent : '',
+      labels: (window.__labels || [])[[...document.querySelectorAll('.pet')].indexOf(pet)] || [],
       badges: [...pet.querySelectorAll('.face')].map((face) => face.classList.contains('got')),
     };
   });
@@ -72,9 +78,30 @@ STATE = """
     wantLinkHeights: want ? [...want.querySelectorAll('a')].map((a) => a.getBoundingClientRect().height) : [],
     buttonText: button.textContent.replace(/\\s+/g, ' ').trim(),
     buttonHeight: button.getBoundingClientRect().height,
+    hint: document.getElementById('hint').textContent,
+    hints: window.__hints || [],
+    distance: Number(document.getElementById('distance').value),
+    farText: document.getElementById('farTry').textContent,
+    farHeight: document.getElementById('farTry').getBoundingClientRect().height,
   };
 }
 """
+
+
+WATCH = """() => {
+  // keeps every "New: ..." label each pet shows, so a slow PC that polls late still sees it
+  window.__labels = [...document.querySelectorAll('.pet .newface')].map((label) => {
+    const seen = [];
+    const note = () => { if (!label.hidden && label.textContent && !seen.includes(label.textContent)) seen.push(label.textContent); };
+    new MutationObserver(note).observe(label, { attributes: true, childList: true, characterData: true, subtree: true });
+    note();
+    return seen;
+  });
+  const hint = document.getElementById('hint');
+  window.__hints = [];
+  const keep = () => { if (hint.textContent && !window.__hints.includes(hint.textContent)) window.__hints.push(hint.textContent); };
+  new MutationObserver(keep).observe(hint, { childList: true, characterData: true, subtree: true });
+}"""
 
 
 def open_browser(playwright):
@@ -124,7 +151,7 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-                page.goto(PAGE)
+                page.goto(PAGE, timeout=120000)  # a local file; the long limit is for a busy PC
                 lit_after = wait_for(page, lambda s: len(s["lit"]) >= 2 and all(count > 0 for count in s["lit"]), 3)
                 state = page.evaluate(STATE)
                 load = {
@@ -138,8 +165,11 @@ def main():
                 }
                 if (scheme, width) in TAP_RUNS:
                     tap = {"theme": scheme, "width": width, "button_texts": [], "checks": {}}
+                    page.evaluate(WATCH)
                     tap["checks"]["box hidden before the first meeting"] = not state["wantVisible"]
                     tap["checks"]["big button at least 48 px tall"] = state["buttonHeight"] >= 48
+                    tap["checks"]["face badges named wink, star, cat"] = all(
+                        pet["names"] == ["wink", "star", "cat"] for pet in state["pets"])
                     scroll_ok = True
                     targets = {1: [True, False, False], 3: [True, True, False], 5: [True, True, True]}
                     names = {1: "wink", 3: "star", 5: "cat"}
@@ -150,8 +180,9 @@ def main():
                             tap["met_after_s"] = waited
                             tap["checks"]["one tap: both have 1 friend within 6 s"] = waited is not None
                         if number in targets:
-                            shown = wait_for(page, lambda s: all(pet["badges"] == targets[number] and names[number] in pet["label"]
-                                                                 for pet in s["pets"]), 4)
+                            shown = wait_for(page, lambda s: all(
+                                pet["badges"] == targets[number] and any(names[number] in text for text in pet["labels"])
+                                for pet in s["pets"]), 4)
                             tap["checks"][f"{number} friends: {names[number]} badge lit and label shown"] = (
                                 waited is not None and shown is not None)
                             if shots:
@@ -173,6 +204,27 @@ def main():
                     tap["checks"]["start over clears friends, badges and the box"] = (
                         all(pet["friends"] == 0 and not any(pet["badges"]) for pet in cleared["pets"])
                         and not cleared["wantVisible"])
+                    # the other half of the rule: far apart they call and nobody answers
+                    page.evaluate("() => { window.__hints.length = 0; }")
+                    page.click("#farTry")
+                    said = wait_for(page, lambda s: s["distance"] == 150 and any("too far" in text for text in s["hints"]), 2)
+                    # the sad face lasts 1.5 s and a busy PC can miss it, so the check reads the hints the page showed
+                    unanswered = wait_for(page, lambda s: any("Nobody answered" in text for text in s["hints"]), 20)
+                    far = page.evaluate(STATE)
+                    tap["unanswered_after_s"] = unanswered
+                    tap["checks"]["150 cm: hint says too far"] = said is not None and far["farHeight"] >= 40
+                    tap["checks"]["150 cm: both called, nobody answered, 0 friends"] = (
+                        unanswered is not None and all(pet["friends"] == 0 for pet in far["pets"]))
+                    if shots:
+                        page.screenshot(path=str(shots / f"{scheme}_{width}_far.png"))
+                    scroll_far = far["scrollWidth"] <= far["innerWidth"]
+                    page.click("#farTry")
+                    page.wait_for_timeout(300)
+                    near = page.evaluate(STATE)
+                    page.click("#shakeBoth")
+                    again = wait_for(page, lambda s: all(pet["friends"] == 1 for pet in s["pets"]), 6)
+                    tap["checks"]["back to 10 cm: one tap and they meet"] = (
+                        near["distance"] == 10 and again is not None and scroll_far)
                     tap["checks"]["no script error"] = not errors
                     report["taps"].append(tap)
                 load["checks"]["no script error"] = not errors

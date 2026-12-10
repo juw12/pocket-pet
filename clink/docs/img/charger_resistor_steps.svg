@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img"
+     aria-label="Four steps to change the charger resistor. 1: find the resistor marked 122 that connects to pin 2 of the TP4056 chip. 2: add solder so one blob covers both ends, hold the iron flat across it and push the part off. 3: melt a little solder on one pad, slide the part marked 103 into it with tweezers, then solder the other end. 4: the multimeter across the new part reads 9.5 to 10.5 k.">
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #1f2330; }
+    .title { font-size: 16px; font-weight: 700; }
+    .label { font-size: 13px; }
+    .small { font-size: 12px; fill: #4a5060; }
+    .line { stroke: #1f2330; stroke-width: 2.5; fill: none; }
+    .thin { stroke: #1f2330; stroke-width: 1.5; fill: none; }
+    .body { fill: #2b2f3a; stroke: #1f2330; stroke-width: 2; }
+    .pad { fill: #d9b25c; stroke: #1f2330; stroke-width: 1.5; }
+    .part { fill: #ffffff; stroke: #1f2330; stroke-width: 2; }
+    .solder { fill: #b9bec9; stroke: #1f2330; stroke-width: 1.5; }
+    .warn { fill: #c2410c; }
+    .warnline { stroke: #c2410c; stroke-width: 2.5; fill: none; }
+    .iron { fill: #8a909c; stroke: #1f2330; stroke-width: 2; }
+  </style>
+  <rect x="0" y="0" width="960" height="340" fill="#ffffff"/>
+  <line x1="240" y1="16" x2="240" y2="324" stroke="#d5d8de" stroke-width="1.5"/>
+  <line x1="480" y1="16" x2="480" y2="324" stroke="#d5d8de" stroke-width="1.5"/>
+  <line x1="720" y1="16" x2="720" y2="324" stroke="#d5d8de" stroke-width="1.5"/>
+
+  <!-- 1 find -->
+  <text class="title" x="16" y="34">1. Find it</text>
+  <rect class="body" x="36" y="62" width="84" height="92" rx="5"/>
+  <circle cx="48" cy="74" r="4" fill="#ffffff"/>
+  <text x="78" y="112" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:700">TP4056</text>
+  <line class="line" x1="18" y1="78" x2="36" y2="78"/>
+  <line class="warnline" x1="18" y1="98" x2="36" y2="98"/>
+  <line class="line" x1="18" y1="118" x2="36" y2="118"/>
+  <line class="line" x1="18" y1="138" x2="36" y2="138"/>
+  <line class="line" x1="120" y1="78" x2="138" y2="78"/>
+  <line class="line" x1="120" y1="98" x2="138" y2="98"/>
+  <line class="line" x1="120" y1="118" x2="138" y2="118"/>
+  <line class="line" x1="120" y1="138" x2="138" y2="138"/>
+  <text class="small warn" x="24" y="93" text-anchor="middle" font-weight="700">2</text>
+  <path class="warnline" d="M18 98 H10 V196 H52"/>
+  <rect class="pad" x="52" y="184" width="20" height="24"/>
+  <rect class="pad" x="116" y="184" width="20" height="24"/>
+  <rect class="part" x="66" y="182" width="56" height="28" rx="2" style="stroke:#c2410c;stroke-width:2.5"/>
+  <text x="94" y="201" text-anchor="middle" class="label warn" font-weight="700">122</text>
+  <path class="line" d="M136 196 H176 V214"/>
+  <path class="line" d="M164 214 H188 M169 221 H183 M173 228 H179"/>
+  <text class="small" x="194" y="222">GND</text>
+  <text class="small" x="16" y="262">The dot marks pin 1.</text>
+  <text class="small" x="16" y="280">Ohms from pin 2 to one end of</text>
+  <text class="small" x="16" y="298">"122" reads about 0: that is it.</text>
+  <text class="small" x="16" y="316">Across it: 1.1 to 1.3 k.</text>
+
+  <!-- 2 remove -->
+  <text class="title" x="256" y="34">2. Take it off</text>
+  <rect class="pad" x="292" y="184" width="26" height="24"/>
+  <rect class="pad" x="382" y="184" width="26" height="24"/>
+  <rect class="part" x="312" y="182" width="76" height="28" rx="2"/>
+  <text x="350" y="201" text-anchor="middle" class="label">122</text>
+  <path class="solder" d="M294 184 C300 150 400 150 406 184 Z"/>
+  <polygon class="iron" points="300,120 408,150 404,166 296,138"/>
+  <rect x="404" y="140" width="52" height="18" rx="4" transform="rotate(15.5 404 150)" fill="#1d2a44" stroke="#1f2330" stroke-width="2"/>
+  <path class="warnline" d="M350 226 V250 M342 242 L350 252 L358 242"/>
+  <text class="small" x="256" y="62">Flux on the part. Add solder until</text>
+  <text class="small" x="256" y="80">one blob covers both ends.</text>
+  <text class="small" x="256" y="280">Lay the tip flat across the blob.</text>
+  <text class="small" x="256" y="298">When it all shines, push the part</text>
+  <text class="small" x="256" y="316">off with tweezers. Wipe the pads.</text>
+
+  <!-- 3 fit -->
+  <text class="title" x="496" y="34">3. Fit the 10 k</text>
+  <rect class="pad" x="532" y="184" width="26" height="24"/>
+  <rect class="pad" x="622" y="184" width="26" height="24"/>
+  <path class="solder" d="M534 184 C538 170 554 170 558 184 Z"/>
+  <rect class="part" x="566" y="140" width="76" height="28" rx="2" transform="rotate(-8 604 154)"/>
+  <text x="604" y="159" text-anchor="middle" class="label" font-weight="700" transform="rotate(-8 604 154)">103</text>
+  <path class="thin" d="M660 96 L630 142 M676 104 L640 150"/>
+  <text class="small" x="652" y="90">tweezers</text>
+  <path class="warnline" d="M590 170 L570 184 M580 172 L569 185 L584 187"/>
+  <text class="small" x="496" y="62">Melt a little solder on one pad</text>
+  <text class="small" x="496" y="80">only. Keep it molten.</text>
+  <text class="small" x="496" y="262">Slide the part marked 103 into it</text>
+  <text class="small" x="496" y="280">and lift the iron. Hold 2 s.</text>
+  <text class="small" x="496" y="298">Then solder the other end.</text>
+  <text class="small" x="496" y="316">Flat on the board, both ends wet.</text>
+
+  <!-- 4 check -->
+  <text class="title" x="736" y="34">4. Measure</text>
+  <rect class="pad" x="772" y="184" width="26" height="24"/>
+  <rect class="pad" x="862" y="184" width="26" height="24"/>
+  <rect class="part" x="792" y="182" width="76" height="28" rx="2"/>
+  <text x="830" y="201" text-anchor="middle" class="label" font-weight="700">103</text>
+  <path class="solder" d="M774 184 C778 172 790 176 792 184 Z"/>
+  <path class="solder" d="M868 184 C870 176 882 172 886 184 Z"/>
+  <path class="warnline" d="M784 180 L800 110"/>
+  <path class="line" d="M876 180 L860 110"/>
+  <rect x="776" y="62" width="108" height="48" rx="6" fill="#ffffff" stroke="#1f2330" stroke-width="2"/>
+  <text x="830" y="93" text-anchor="middle" style="font-size:20px;font-weight:700">10.0 k</text>
+  <text class="small" x="736" y="262">No battery, no USB connected.</text>
+  <text class="small" x="736" y="280" font-weight="700" style="fill:#1f2330">Pass: 9.5 to 10.5 k.</text>
+  <text class="small" x="736" y="298">Under 2 k: the old part is still on.</text>
+  <text class="small" x="736" y="316">No reading: an end is not soldered.</text>
+</svg>

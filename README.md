@@ -46,6 +46,23 @@ The difference in one line: what this adds is narrow. It is a Mochi-style moving
 ones, with every file open, at a parts cost of about Rp 160,800, and its firmware is also built for the
 ready-made Mochi boards people already own (see "Build two"; untested on a real board).
 
+### Against the three closest
+
+The three that already let two units meet for the least money, side by side. Read down the last column.
+
+| | Tamagotchi Connection | Pixel-Pets | This project |
+|---|---|---|---|
+| Two meet in person | Yes, by infrared | Yes, by radio; both owners tap a button at the same time | Shake both. **Simulated only** |
+| Works on real hardware today | Yes, sold in shops | Yes: photos and video of real units in its README | **No. Never run on a board** |
+| Files open | No | Yes, MIT | Yes, MIT |
+| What you buy | The toy, US$29.99-32.99 | An M5Stack board. Its cheapest pet runs on the Core2, [US$42.90](https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-3) at the maker's shop (read through a search tool, 10 Dec 2026) | Parts, about Rp 160,800. Or a Mochi-style board, one listed at Rp 100,000 |
+| What a meeting leaves | Games, gifts, visits | Gifts, hearts, food, toys | A saved friend, and new eye faces at 1, 3 and 5 friends |
+| Two pets meeting, tried in a browser before buying | None found | Its page draws single pets and shows video of real units; no two-pet meeting found in the page text (its scripts were not read) | Yes: [the simulator](https://juw12.github.io/pocket-pet/), one tap |
+
+So the edge is three things, and none is proven on hardware: the lowest entry cost of the open ones, firmware
+for the Mochi boards already on sale, and a meeting anyone can try in a browser first. On everything else,
+above all on being real, the other two are ahead.
+
 What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
 and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
 about 1 to 1.5 hours, and the favourite moment is watching two units interact.
@@ -68,7 +85,7 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 | The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
 | The firmware fits the chip | compiles for the ESP32-C3 at 1,028,759 bytes, 78 % of the app partition; the Mochi-board build is 1,028,065 bytes, 78 % | `clink/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `clink/cad/build_pet.py`, report in `clink/cad/out/check_report.json` |
-| The simulator works on a phone | 74 of 74 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
+| The simulator works on a phone | 82 of 82 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces; at 150 cm apart both call, nobody answers and neither gains a friend | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
 | The settings typed over USB accept only valid values | 23,449 of 23,449 checks pass on a PC: every `meet` value from -200 to 100, every set of three pins from -1 to 22, and the brain's yes or no at every level. Never run on a board. | `clink/firmware/host_test/run_host_test.py console`, report in `clink/firmware/host_test/out/console_test_report.json` |
 
 None of these rows tests the real pet. They show the design is consistent with itself.
@@ -107,11 +124,14 @@ with a pass mark and a fallback for each (`clink/docs/bench_log.csv`).
   and `clink/cad/out/clink_lid_print.stl`.
 - No soldering, no shell: the same pet is also built for the ready-made Mochi desk boards (an ESP32-C3 SuperMini
   with a 0.96 inch screen, sold already wired). Flash two from the browser at
-  https://juw12.github.io/pocket-pet/clink/flash/. One marketplace listing showed such a board at Rp 100,000, so
-  about Rp 200,000 for a pair. The pin numbers (screen on GPIO20 and GPIO21, touch on GPIO1) come from three
-  open Mochi projects, not from that listing; a board wired another way shows nothing until its pins are typed
-  into the console. These boards have no
-  shake switch: a double tap, or plugging both in together, starts the call. Binary:
+  https://juw12.github.io/pocket-pet/clink/flash/. One marketplace listing showed such a board at Rp 100,000
+  ([Tokopedia, shop Lutcyfus](https://www.tokopedia.com/lutcyfus/mesin-dasai-mochi-sudah-terpasang-kabel-layar-oled-tinggal-pasang-1737715513563383563),
+  read through a search tool on 10 Dec 2026: ESP32-C3 and screen already wired, powered by USB-C; no touch pad
+  and no battery are named), so about Rp 200,000 for a pair. The pin numbers (screen on GPIO20 and GPIO21,
+  touch on GPIO1) come from three open Mochi projects, not from that listing; a board wired another way shows
+  nothing until its pins are typed into the console. These boards have no shake switch: a double tap, or
+  plugging both in together, starts the call. On a board with no touch pad, plugging both in is the only way.
+  Binary:
   `clink/firmware/build/clink_pet_mochi_merged_0x0.bin`, built with `-DCLINK_BOARD_MOCHI=1`. Never run on a board.
 
 If you build one, the filled-in bench log is the most useful thing you can send back, pass or fail.

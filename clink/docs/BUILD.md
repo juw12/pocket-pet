@@ -8,7 +8,7 @@ hearts on both, the friend is saved, and new eye expressions unlock at 1, 3 and 
 >
 > 1. Buy the parts for two pets: `prototype_kit_x2.csv`, about Rp 322,000 with your own printer.
 > 2. Print `clink/cad/out/clink_tub_print.stl` and `clink/cad/out/clink_lid_print.stl`, twice (section 2).
-> 3. Change the charger resistor to 10 k **before** a battery goes near it (section 3).
+> 3. Change the charger resistor to 10 k **before** a battery goes near it (section 3, four pictured steps).
 > 4. Wire and assemble (sections 4 and 5), then flash `clink/firmware/build/clink_pet_merged_0x0.bin` (section 6).
 > 5. Work down the bench log, 27 checks, and write every result in `bench_log.csv`.
 >
@@ -89,6 +89,27 @@ following the track from pin 2 of the chip.
 
 If the motor never buzzes but everything else works, the S8050 leg order is the first thing to check. The motor is optional: the pet works without lines 7 and 9's transistor.
 
+### Soldering, if this is your first time
+
+Numbers from the Adafruit soldering guide (https://learn.adafruit.com/adafruit-guide-excellent-soldering) and the Weller guide (https://www.mouser.com/pdfdocs/WellerSoldering.pdf):
+
+| What | How | Looks right when |
+|---|---|---|
+| Iron heat | About 340 to 370 C for leaded solder, about 400 C for lead-free. An iron with no dial has one fixed heat: just wait for it | Solder melts the moment it touches the tip |
+| Clean tip | Melt a little solder on the tip, wipe it on a damp sponge or brass wool. Repeat whenever the tip turns dull | The tip is silver and shiny |
+| Wire | Strip 2 mm, twist the strands, melt a little solder into them | The strands are one silver piece |
+| Joint | Touch the tip to the pad and the wire together, count one, feed solder into the joint (not onto the tip), take the solder away, then the iron. Keep still until it sets | Done in 1.5 to 3 seconds. Smooth and shiny, shaped like a small tent, not a ball |
+| Bad joint | Dull, lumpy or a ball sitting on the pad: add a dab of flux and heat it again | The solder flows flat onto the pad |
+| Test | Tug the wire gently. Multimeter on the beep range: one probe on each end of the wire | It holds, and it beeps |
+
+Three rules for this build:
+
+- Before any power: the beep test between 3V3 and GND, and between 5V and GND, must stay **silent**. A beep is
+  a short circuit. Find it before a battery or USB goes on.
+- Solder the battery wires last, one at a time, and never cut both battery wires with one snip: the cutter
+  shorts the cell.
+- Practise first. Join two scraps of wire and solder a spare resistor to them before touching the modules.
+
 ## 2. Print the shell
 
 Files: `clink/cad/out/clink_tub_print.stl` (front, already face-down) and `clink/cad/out/clink_lid_print.stl` (back, already flat).
@@ -102,10 +123,33 @@ Files: `clink/cad/out/clink_tub_print.stl` (front, already face-down) and `clink
 
 The TP4056 module ships set to 1 A charging. That is four times too much for a 250 mAh cell.
 
-1. Find the programming resistor on the module, usually marked `122` (1.2 k), next to pin 2 of the TP4056.
-2. Replace it with **10 k** (charge current about 130 mA, roughly 0.5 C, full in about 2.5 h).
-   4.7 k (about 255 mA, 1 C) is the fastest you should go, and only if the cell's datasheet allows 1 C.
-3. Check: with the battery connected and USB power on IN+, the current into the battery should read about 0.13 A.
+The chip takes its charge current from one resistor between its pin 2 (PROG) and ground. The module comes with
+1.2 k, marked `122` and often labelled R3, which gives 1 A. The chip maker's datasheet lists 10 k for 130 mA
+(https://www.toppwr.com/uploadfile/file/20241228/676f612b9f2dd.pdf). That is about 0.5 C for this cell, full in about 2.5 h.
+
+![Four steps: find the resistor marked 122, take it off, fit the one marked 103, measure 10 k](img/charger_resistor_steps.svg)
+
+Do it with **no battery and no USB connected**. The part is about 1.6 x 0.8 mm (size 0603) or 2.0 x 1.25 mm
+(0805). Tape the module to the table first.
+
+| Step | Do | You should see | If not |
+|---|---|---|---|
+| 1. Find it | Multimeter on ohms: one probe on pin 2 of the chip (the dot marks pin 1), the other on each end of the resistor marked `122` | About 0 ohms to one end. Across the resistor: 1.1 to 1.3 k | No `122` on the board: test every small resistor near the chip the same way. The one that reads about 0 to pin 2 is it |
+| 2. Take it off | A dab of flux. Feed solder onto the part until one blob covers both ends. Lay the side of the tip across the blob. When the whole blob shines, push the part sideways with tweezers. Wipe the tip, then touch each pad once to leave it flat | The part comes away on the tip or the tweezers. Two flat, shiny pads | Part will not move: more solder and more flux, not more force. Forcing it tears the pad off the board |
+| 3. Fit the 10 k | Melt a little solder onto **one** pad. Hold the new part (marked `103`) in tweezers, melt that pad again and slide the part into it. Take the iron away, hold still for 2 seconds. Then solder the other end | The part lies flat, and both ends have a small shiny slope of solder | Part stands up on one end: melt the soldered end again and press it down with the tweezers |
+| 4. Measure | Ohms across the new part | **Pass: 9.5 to 10.5 k** | Under 2 k: the old part is still there, or solder bridges the two pads. No reading: one end is not soldered |
+
+No surface-mount 10 k? Bend the legs of an ordinary leaded 10 k and solder them to the same two pads. Step 4 is
+the same. A pad came off? Solder the resistor leg straight to pin 2 of the chip on one side and to the `IN-`
+pad on the other.
+
+4.7 k (about 255 mA, 1 C) is the fastest you should go, and only if the cell's datasheet allows 1 C.
+
+This is check B1 in the bench log. Check B2 follows once a battery is connected: with USB power on IN+, the
+current into the battery reads about 0.13 A.
+
+The steps are the usual way to change a small part with one plain iron. The author has not done them on this
+module: nobody has built this pet yet.
 
 ## 4. Wiring
 
@@ -240,8 +284,13 @@ answers while it is awake: tap it first. The browser flasher has the same consol
 This command is new: its rules pass a PC test (see "Settings console" below) and it compiles, but it has
 never run on a board.
 
-Touch not working through the wall? TTP223 modules usually sense through 1-3 mm of plastic. If yours does not,
-thin the wall locally or add a 10-47 pF capacitor on the module's sensitivity pads (smaller value = more sensitive).
+Touch not working through the wall? Sellers' notes and tutorials say these modules sense a finger through
+about 2 to 5 mm of plastic when the pad lies flat against it with no air gap. That figure is not in the chip's
+datasheet and was not measured here. If yours does not react: press the module flat against the wall, then
+thin the wall locally. Then look at the module's two empty capacitor pads. The chip's datasheet says it is
+most sensitive with no capacitor there, and a capacitor of up to 50 pF makes it **less** sensitive
+(https://www.tontek.com.tw/uploads/product/245/TTP223-HA6_V1.1_EN.pdf). So remove a capacitor if one is fitted; add one only if the pad fires by itself.
+An earlier version of this guide said to add a capacitor for more sensitivity. That was the wrong way round.
 
 Shake too sensitive or too deaf? Change `SHAKE_PULSES` (default 4 switch closures in 0.6 s).
 
@@ -257,7 +306,7 @@ Do them in this order; do not go on past a failed check in groups B and C (they 
 | A2 | USB-C overhang | Calipers: USB-C mouth past the SuperMini board edge, mm | Write the number. 1.0 mm is what the shell assumes | Set usb_overhang in clink/cad/build_pet.py, re-run it, print the new files |
 | A3 | Battery size and voltage | Calipers and multimeter | At most 5.3 x 20.5 x 32 mm with its protection board; 3.6 to 4.2 V; not swollen | Bigger: set bat_t, bat_h, bat_w in build_pet.py and re-run (it re-checks every clearance). Under 3.0 V or swollen: do not use the cell |
 | | **Before wiring** | | | |
-| B1 | Charger resistor changed | Replace the resistor marked 122 with 10 k | 10 k fitted (4.7 k at most, only if the cell allows 1 C) | Cannot find it: it is the resistor between pin 2 of the TP4056 chip and ground. Do not connect the battery until it is changed |
+| B1 | Charger resistor changed | Replace the resistor marked 122 with 10 k, the four pictured steps in section 3 | Ohms across the new part: 9.5 to 10.5 k (4.7 k at most, only if the cell allows 1 C) | Cannot find it: it is the resistor between pin 2 of the TP4056 chip and ground. Do not connect the battery until it is changed |
 | B2 | Charge current | Multimeter in series with the battery, USB power on IN+ | About 0.13 A (0.10 to 0.16 A) | Above 0.16 A: unplug, the resistor is not 10 k. Below 0.10 A: the cell may be nearly full (current falls above 4.1 V); retest on a cell near 3.7 V |
 | | **Wired, shell open** | | | |
 | C1 | 3V3 on battery | Switch on, no USB, battery near 3.7 V: measure the 3V3 pin | At least 3.0 V | Check the diodes are 1N5817 (not 1N4007 or 1N4148). Still low: stop and report it, the power design needs a change |
@@ -280,7 +329,7 @@ Do them in this order; do not go on past a failed check in groups B and C (they 
 | E3 | Meet level set | In the serial console of each pet type `meet <n>`, n between E1 and E2 (no re-flash) | Value written down (default -50) | Not a pass or fail |
 | E4 | They meet | Shake both, touching | Hearts on both, friend count +1 on both | Lower the meet level by 5 (type `meet -55` on both), try again |
 | E5 | They do not meet at 1 m | Shake both, 1 m apart, 5 tries | 0 of 5 become friends | Raise the meet level by 5 (type `meet -45` on both), then repeat E4 |
-| E6 | Touch through the wall | Tap the head with the shell closed, 10 taps | 10 of 10 react | Thin the wall at the pad, or add 10 to 47 pF on the module's sensitivity pads (section 7) |
+| E6 | Touch through the wall | Tap the head with the shell closed, 10 taps | 10 of 10 react | Press the module flat against the wall with no air gap, or thin the wall at the pad. If a capacitor is fitted on the module's sensitivity pads, remove it (section 7) |
 | | **Build** | | | |
 | F1 | Assembly time | Stopwatch from first solder joint to closed shell, minutes | Write the number (the time plan assumes 40 min) | Not a pass or fail |
 | F2 | Shell fit | Close the lid with 4 screws | No gap, no pinched wire, switch and USB reachable | Open it again: shorten or re-route wires. The spare depth is 2.64 mm |
