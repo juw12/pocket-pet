@@ -6,6 +6,8 @@ expressions unlock at 1, 3 and 5 friends. Open design: printable shell, firmware
 
 **Try it in the browser (one tap): https://juw12.github.io/pocket-pet/**
 
+**Put it on a board from the browser (nobody has done this yet): https://juw12.github.io/pocket-pet/kedip/flash/**
+
 ![Two pets meeting in the simulator, phone view](kedip/docs/img/simulator_phone_met.png)
 
 ## Read this first: what is not proven
@@ -24,30 +26,33 @@ This is a design that has been checked on a computer. It is not a finished produ
 
 ## How this differs
 
-Prices and features are from the makers' own pages or shop listings, read on 9 Dec 2026.
+Meeting another owner's pet is **not** new, and it is not expensive. An earlier version of this page said the
+ones that react to each other cost US$140 and up. That was wrong, and a second round of reading on 10 Dec 2026
+corrected it. Prices and features were read on 9 and 10 Dec 2026; the last column says how.
 
-| Product | Price | What it is | Meets another one in person? |
-|---|---|---|---|
-| [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk |
-| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back" (read through a search tool on 10 Dec 2026; the page did not open from the author's network) |
-| [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | None found: not on the product page, and a search on 10 Dec 2026 found no statement from the maker |
-| [Mochi-style clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 100,000-270,000 | ESP32 and a screen face | None found in the listings read |
-| [Tamagotchi](https://tamagotchi.com/) | not captured | Virtual pet on a key chain | Yes, units connect |
-| **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **It is the main feature: shake two together and both remember** (simulated only, see above) |
+| Product | Price | What it is | Meets another one in person? | How this was read |
+|---|---|---|---|---|
+| [Tamagotchi Connection](https://tamagotchi.com/) (2024 re-release) | US$29.99-32.99 list | Virtual pet on a key chain | Yes: two units connect by infrared at about 10 cm, for games, gifts and visits | A search tool citing the maker's pages |
+| [Michi](https://kodingyuk.id/produk/michi) (KodingYuk, Indonesia) | from Rp 599,000, pre-order, "Hadir 2027" | Desk robot cat with a screen face | Yes: "Kalau ada Michi lain di dekatnya, mereka saling sapa, tukar cerita, dan kasih oleh-oleh." | The maker's page, opened by the author. Not shipping yet. |
+| [Pixel-Pets](https://github.com/marceld23/Pixel-Pets) | free, open source, for M5Stack boards | Pixel pet firmware | Yes: "two pets in range pair with a synchronised tap and exchange gifts" | Its README, opened by the author |
+| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back" | A search tool; the maker's pages did not open from the author's network |
+| [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk | The maker's page |
+| [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | None found: not on the product page, and a search found no statement from the maker | The maker's page and a search tool |
+| [Mochi-style boards and clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 96,000-350,000 | ESP32 and a screen face | None found in the listings read | A search tool reading marketplace listings |
+| **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **It is the main feature: shake two together and both remember** (simulated only, see above) | |
 
-The difference in one line: the cheap ones are a face on a screen, alone; the ones that react to each other cost
-US$140 and up (Eilik on a desk, AIBI Pocket in a pocket). This one is built around meeting another owner's pet,
-at the parts cost of the cheap ones, with every file open.
+The difference in one line: what this adds is narrow. It is a Mochi-style moving-eye face that meets other
+ones, with every file open, at a parts cost of about Rp 160,800, and its firmware is also built for the
+ready-made Mochi boards people already own (see "Build two"; untested on a real board).
 
 What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
 and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
 about 1 to 1.5 hours, and the favourite moment is watching two units interact.
 
-Limits of this comparison: meeting in person is not a new idea (AIBI Pocket and Tamagotchi already do it), so
-what differs here is the price and the open design, not the feature. It covers what is listed and reviewed in
-English and on Indonesian marketplaces;
-hobby projects with radio pairing already exist; a clone seller could add the same feature quickly. The
-difference is a design choice, not a protected invention.
+Limits of this comparison: it is two rounds of web search on two days, in English and Indonesian. Three open
+Mochi firmwares with browser flashers were found (QBIT, The Mochi by Huykhong, Saibotaibai); none was seen to
+pair two units, but they were not read line by line. Buyer reviews of the Indonesian boards could not be read.
+A clone seller could add the same feature quickly. The difference is a design choice, not a protected invention.
 
 ## What is proven, and how to re-run it
 
@@ -60,7 +65,7 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 | The behaviour rules do what the guide says | 49 of 49 checks pass | `node kedip/simulator/test_core.js` |
 | The firmware's own C++ files give the same results as the simulator | 698,831 behaviour lines identical over 400 random scenarios; 3,652 of 3,652 screen frames identical to the pixel. The first run failed the pixel rule and is kept on file. | `kedip/firmware/host_test/run_host_test.py`, report in `kedip/firmware/host_test/out/host_test_report.json` |
 | The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
-| The firmware fits the chip | compiles for the ESP32-C3 at 1,026,299 bytes, 78 % of the app partition | `kedip/firmware/build/compile_report.json` |
+| The firmware fits the chip | compiles for the ESP32-C3 at 1,026,299 bytes, 78 % of the app partition; the Mochi-board build is 1,024,085 bytes, 78 % | `kedip/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `kedip/cad/build_pet.py`, report in `kedip/cad/out/check_report.json` |
 | The simulator works on a phone | no sideways scroll from 320 to 1440 px, light and dark, two pets meet within 6 s of one tap | open the link above |
 
@@ -93,6 +98,13 @@ with a pass mark and a fallback for each (`kedip/docs/bench_log.csv`).
 - Time: about 3 hours of bench work for two, estimated, with the shells already printed.
 - Ready-made firmware: `kedip/firmware/build/kedip_pet_merged_0x0.bin`. Shell files: `kedip/cad/out/kedip_tub_print.stl`
   and `kedip/cad/out/kedip_lid_print.stl`.
+- No soldering, no shell: the same pet is also built for the ready-made Mochi desk boards (an ESP32-C3 SuperMini
+  with a 0.96 inch screen, sold already wired). Flash two from the browser at
+  https://juw12.github.io/pocket-pet/kedip/flash/. One marketplace listing showed such a board at Rp 100,000, so
+  about Rp 200,000 for a pair. The pin numbers (screen on GPIO20 and GPIO21, touch on GPIO1) come from three
+  open Mochi projects, not from that listing; a board wired another way shows nothing. These boards have no
+  shake switch: a double tap, or plugging both in together, starts the call. Binary:
+  `kedip/firmware/build/kedip_pet_mochi_merged_0x0.bin`, built with `-DKEDIP_BOARD_MOCHI=1`. Never run on a board.
 
 If you build one, the filled-in bench log is the most useful thing you can send back, pass or fail.
 
@@ -105,6 +117,7 @@ If you build one, the filled-in bench log is the most useful thing you can send 
 | `kedip/simulator/` | The browser simulator and the rule checks. `kedip/simulator/kedip_core.js` holds the rules and the eye drawing. |
 | `kedip/firmware/kedip_pet/` | The Arduino sketch for the ESP32-C3 SuperMini |
 | `kedip/firmware/host_test/` | The test that runs the firmware's files on a PC against the simulator |
+| `kedip/flash/` | The browser flasher page and its two manifests |
 | `kedip/cad/` | The script that builds the shell and checks every clearance, and its output |
 | `kedip/docs/` | Build guide, shopping list, bench log |
 

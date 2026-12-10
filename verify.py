@@ -13,6 +13,7 @@ Tools for --full (each one optional, set by environment variable or found on the
     KEDIP_ARDUINO_CLI  arduino-cli with the esp32 core 3.x and "Adafruit SSD1306" installed
     CAD checks         the Python package cadquery-ocp (import OCP)
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -139,10 +140,41 @@ def check_compile():
             else:
                 record(name + " (re-run)", "FAIL", output[-400:])
     binary = ROOT / "kedip" / "firmware" / "build" / "kedip_pet_app.bin"
-    good = report["program_bytes"] < report["partition_bytes"] and binary.exists()
+    mochi = report.get("mochi", {})
+    good = (report["program_bytes"] < report["partition_bytes"] and binary.exists()
+            and 0 < mochi.get("program_bytes", 0) < report["partition_bytes"])
     record(name, "PASS" if good else "FAIL",
-           f"{report['program_bytes']:,} bytes, {report['program_percent']} % of the app partition (stored compiler output); "
-           "never run on hardware")
+           f"{report['program_bytes']:,} bytes, {report['program_percent']} % of the app partition; "
+           f"Mochi wiring {mochi.get('program_bytes', 0):,} bytes (stored compiler output); never run on hardware")
+
+
+def check_flasher():
+    name = "flasher page points at the stored binaries"
+    build = ROOT / "kedip" / "firmware" / "build"
+    flash = ROOT / "kedip" / "flash"
+    stored = load(build / "compile_report.json").get("binaries", {})
+    problems = []
+    for file_name, facts_of_file in stored.items():
+        path = build / file_name
+        if not path.exists():
+            problems.append(f"{file_name} is missing")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != facts_of_file["sha256"]:
+            problems.append(f"{file_name} is not the file the report describes")
+    manifests = sorted(flash.glob("manifest_*.json"))
+    page = (flash / "index.html").read_text(encoding="utf-8") if (flash / "index.html").exists() else ""
+    for manifest_path in manifests:
+        if f'manifest="{manifest_path.name}"' not in page:
+            problems.append(f"index.html has no button for {manifest_path.name}")
+        for part in [part for item in load(manifest_path)["builds"] for part in item["parts"]]:
+            target = (flash / part["path"]).resolve()
+            if target.name not in stored or not target.exists():
+                problems.append(f"{manifest_path.name} points at {part['path']}, which is not a stored binary")
+            elif part["offset"] != 0 or target.stat().st_size != 4 * 1024 * 1024:
+                problems.append(f"{manifest_path.name}: expected one 4 MB image at offset 0")
+    if len(manifests) < 2:
+        problems.append("expected two manifests in kedip/flash")
+    record(name, "FAIL" if problems else "PASS", "; ".join(problems)
+           or f"{len(stored)} binaries match their SHA-256, {len(manifests)} manifests resolve; never flashed to a board")
 
 
 def named_paths(text):
@@ -198,8 +230,8 @@ def check_public_tree():
 
 
 if __name__ == "__main__":
-    for step in (check_rules, check_cross_check, check_cad, check_compile, check_documents, check_front_door,
-                 check_public_tree):
+    for step in (check_rules, check_cross_check, check_cad, check_compile, check_flasher, check_documents,
+                 check_front_door, check_public_tree):
         try:
             step()
         except Exception as error:  # one broken step must not hide the others

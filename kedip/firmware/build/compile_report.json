@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "tool": "arduino-cli 1.6.0",
   "board": "esp32:esp32:esp32c3, USB CDC On Boot enabled",
   "esp32_core": "3.3.13",
@@ -16,5 +16,34 @@
   "program_percent": 78,
   "partition_bytes": 1310720,
   "global_bytes": 38428,
-  "run_on_hardware": false
+  "run_on_hardware": false,
+  "mochi": {
+    "build_flag": "-DKEDIP_BOARD_MOCHI=1",
+    "arduino_cli_output": [
+      "Sketch uses 1024085 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
+      "Global variables use 38148 bytes (11%) of dynamic memory, leaving 289532 bytes for local variables. Maximum is 327680 bytes."
+    ],
+    "program_bytes": 1024085,
+    "program_percent": 78,
+    "global_bytes": 38148,
+    "run_on_hardware": false
+  },
+  "binaries": {
+    "kedip_pet_app.bin": {
+      "bytes": 1026464,
+      "sha256": "d293a5fd084034538535f9b278313c1afff974c3aedc120480830eceef72084f"
+    },
+    "kedip_pet_merged_0x0.bin": {
+      "bytes": 4194304,
+      "sha256": "f84d24a076e54a9944ab2ef7247241fdec08af3936d363d8442943c88d1513e5"
+    },
+    "kedip_pet_mochi_app.bin": {
+      "bytes": 1024256,
+      "sha256": "fe1730faa296428797b7eec5c43ad58f28e86aa8e52a4b28b57674747c4934b3"
+    },
+    "kedip_pet_mochi_merged_0x0.bin": {
+      "bytes": 4194304,
+      "sha256": "6914e01749127f9801e1fb39b727bdabacf9e76019e7a045eca55b6394ba3a29"
+    }
+  }
 }

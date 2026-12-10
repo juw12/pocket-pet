@@ -10,6 +10,10 @@
 //   SW-18010P shake switch : one leg -> GPIO4, other leg -> GND
 //   Haptic coin motor      : GPIO10 -> 1 k -> S8050 base (10 k base to GND), motor on the collector
 //
+// Second wiring, for the ready-made "Mochi" desk boards (build with -DKEDIP_BOARD_MOCHI=1):
+//   OLED SDA -> GPIO20, SCL -> GPIO21, touch pad OUT -> GPIO1, no shake switch, no motor.
+//   A double tap replaces the shake, and the pet calls for friends once when it is plugged in.
+//
 // Behaviour lives in KedipBrain.h, drawing in KedipEyes.h. This file is only the hardware glue:
 // inputs, display, radio, friend storage and deep sleep.
 
@@ -27,16 +31,32 @@
 #include "KedipEyes.h"
 
 // ---------------------------------------------------------------- settings you may change
+#ifndef KEDIP_BOARD_MOCHI
+#define KEDIP_BOARD_MOCHI 0    // 1 = the ready-made "Mochi" desk board wiring (see the top of this file)
+#endif
+
+#if KEDIP_BOARD_MOCHI
+const uint8_t PIN_SDA = 20;    // tried the other way round too, some boards swap SDA and SCL
+const uint8_t PIN_SCL = 21;
+const uint8_t PIN_TOUCH = 1;   // must be GPIO0-5 to wake the C3 from deep sleep
+const uint8_t PIN_SHAKE = 4;   // not fitted
+const uint8_t PIN_HAPTIC = 10; // not fitted, never driven
+const bool HAS_SHAKE = false;
+const bool HAS_HAPTIC = false;
+const uint32_t DOUBLE_TAP_MS = 450;  // two taps closer than this = call for friends
+#else
 const uint8_t PIN_SDA = 6;
 const uint8_t PIN_SCL = 7;
 const uint8_t PIN_TOUCH = 3;   // must be GPIO0-5 to wake the C3 from deep sleep
 const uint8_t PIN_SHAKE = 4;   // must be GPIO0-5 to wake the C3 from deep sleep
 const uint8_t PIN_HAPTIC = 10;
+const bool HAS_SHAKE = true;
+const bool HAS_HAPTIC = true;        // false if you left the motor out
+#endif
 
 const bool FLIP_DISPLAY = false;     // true if the eyes come out upside down in your shell
 const uint8_t OLED_ADDRESS = 0x3C;   // most 0.96" modules; a few are 0x3D
 const uint8_t OLED_CONTRAST = 0x60;  // 0x00-0xFF; lower saves battery
-const bool HAS_HAPTIC = true;        // false if you left the motor out
 const bool DEBUG_SERIAL = true;      // prints RSSI of every beacon: use it to calibrate MEET_RSSI
 
 const uint8_t ESPNOW_CHANNEL = 1;
@@ -83,6 +103,10 @@ uint32_t nextBeaconAt = 0;
 uint8_t hapticQueue = 0;
 uint32_t hapticEdgeAt = 0;
 bool hapticHigh = false;
+#if KEDIP_BOARD_MOCHI
+uint32_t lastTapAt = 0;
+bool tapPending = false;
+#endif
 
 // ---------------------------------------------------------------- friend book (flash)
 void loadFriends() {
@@ -153,9 +177,11 @@ void sendBeacon() {
 void powerDown(bool armShake, bool displayReady) {
   if (displayReady) display.ssd1306_command(SSD1306_DISPLAYOFF);
   radioStop();
-  digitalWrite(PIN_HAPTIC, LOW);
+  if (HAS_HAPTIC) digitalWrite(PIN_HAPTIC, LOW);
   esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_TOUCH, ESP_GPIO_WAKEUP_GPIO_HIGH);
-  if (armShake) {
+  if (!HAS_SHAKE) {
+    // touch is the only way to wake this board
+  } else if (armShake) {
     esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_SHAKE, ESP_GPIO_WAKEUP_GPIO_LOW);
   } else {
     esp_sleep_enable_timer_wakeup((uint64_t)SHAKE_REARM_S * 1000000ULL);
@@ -170,10 +196,12 @@ void IRAM_ATTR onShakePulse() {
 
 // ---------------------------------------------------------------- setup
 void setup() {
-  pinMode(PIN_HAPTIC, OUTPUT);
-  digitalWrite(PIN_HAPTIC, LOW);
+  if (HAS_HAPTIC) {
+    pinMode(PIN_HAPTIC, OUTPUT);
+    digitalWrite(PIN_HAPTIC, LOW);
+  }
   pinMode(PIN_TOUCH, INPUT_PULLDOWN);
-  pinMode(PIN_SHAKE, INPUT_PULLUP);
+  if (HAS_SHAKE) pinMode(PIN_SHAKE, INPUT_PULLUP);
 
   const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
   if (cause == ESP_SLEEP_WAKEUP_TIMER) {
@@ -189,7 +217,16 @@ void setup() {
 
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(400000);
-  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+  bool displayFound = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS);
+#if KEDIP_BOARD_MOCHI
+  if (!displayFound) {
+    Wire.end();
+    Wire.begin(PIN_SCL, PIN_SDA);
+    Wire.setClock(400000);
+    displayFound = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS);
+  }
+#endif
+  if (!displayFound) {
     // No display found: blink the on-board LED (GPIO8, active low) so the fault is visible.
     pinMode(8, OUTPUT);
     for (;;) {
@@ -207,11 +244,16 @@ void setup() {
   brain.selfId = (uint32_t)(ESP.getEfuseMac() >> 16);
   loadFriends();
   randomSeed(esp_random());
-  attachInterrupt(digitalPinToInterrupt(PIN_SHAKE), onShakePulse, FALLING);
+  if (HAS_SHAKE) attachInterrupt(digitalPinToInterrupt(PIN_SHAKE), onShakePulse, FALLING);
 
   const uint32_t now = millis();
   shakeQuietUntil = now + 1500;  // the pulses of the wake-up shake itself are not a second shake
   brain.begin(now, startedAsPeek);
+#if KEDIP_BOARD_MOCHI
+  // No shake switch: call once when plugged in, so two boards on one desk can meet with no input at all.
+  if (cause != ESP_SLEEP_WAKEUP_GPIO) brain.shake(now);
+  if (DEBUG_SERIAL) Serial.println("board: Mochi wiring (OLED 20/21, touch 1); double tap = call for friends");
+#endif
   if (DEBUG_SERIAL) {
     Serial.printf("Kedip %08lX  friends=%u  peek=%d\n", (unsigned long)brain.selfId, brain.friendCount, startedAsPeek);
     Serial.println("keys: r = forget all friends, + = add a fake friend (test unlocks), s = sleep now");
@@ -232,12 +274,24 @@ void readTouch(uint32_t now) {
   }
   if (!touched && wasTouched && !holdFired && now - touchStart >= 30) {
     sessionTouched = true;
+#if KEDIP_BOARD_MOCHI
+    if (tapPending && now - lastTapAt <= DOUBLE_TAP_MS) {
+      tapPending = false;
+      brain.shake(now);  // second tap in time: this board's stand-in for a shake
+    } else {
+      tapPending = true;
+      lastTapAt = now;
+      brain.touch(now);
+    }
+#else
     brain.touch(now);
+#endif
   }
   wasTouched = touched;
 }
 
 void readShake(uint32_t now) {
+  if (!HAS_SHAKE) return;
   noInterrupts();
   const uint16_t pulses = shakePulses;
   interrupts();

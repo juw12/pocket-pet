@@ -1,0 +1,16 @@
+{
+  "name": "Pocket Pet (pocket shell wiring)",
+  "version": "0.2.0, not yet run on hardware",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "../firmware/build/kedip_pet_merged_0x0.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

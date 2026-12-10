@@ -13,6 +13,9 @@ hearts on both, the friend is saved, and new eye expressions unlock at 1, 3 and 
 > 5. Work down the bench log, 27 checks, and write every result in `bench_log.csv`.
 >
 > Nobody has built one yet, so you would be the first. The sections below hold the detail.
+>
+> **Shortcut with no soldering:** two ready-made Mochi desk boards (an ESP32-C3 SuperMini with a 0.96 inch screen,
+> sold already wired) can run the same pet without the shell. See "Mochi boards" in section 6.
 
 Status of this design, honestly:
 
@@ -163,6 +166,39 @@ Depth check from CAD: the cavity is 15.9 mm deep, the parts stack is 13.26 mm, l
 5. Plug in the SuperMini, pick its port, Upload. If upload fails, hold BOOT, tap RESET, release BOOT, upload again.
 6. Eyes upside down? Set `FLIP_DISPLAY = true` at the top of the sketch. Blank screen and blinking blue LED? The OLED was not found: check SDA/SCL, or try `OLED_ADDRESS = 0x3D`.
 
+### From the browser, without the Arduino IDE
+
+Open https://juw12.github.io/pocket-pet/kedip/flash/ in Chrome or Edge on a computer, plug in the board with a USB
+data cable and press the install button for your wiring. The page is `kedip/flash/index.html`; it writes the same
+binaries that are listed under "Compile status". It uses ESP Web Tools, loaded from unpkg.com. Nobody has
+flashed a board with it yet.
+
+### Mochi boards
+
+The ready-made desk boards sold as "Mochi" are the same chip and screen on other pins, with no shake switch
+and no motor. The sketch has a second wiring for them, chosen at build time:
+
+| | Pocket shell (default) | Mochi board (`-DKEDIP_BOARD_MOCHI=1`) |
+|---|---|---|
+| Screen | SDA GPIO6, SCL GPIO7 | SDA GPIO20, SCL GPIO21; if no screen answers, the two are swapped and tried again |
+| Touch | GPIO3 | GPIO1 |
+| Shake | switch on GPIO4 | none: a double tap (two taps within 0.45 s) calls for friends, and the board calls once when it is plugged in |
+| Motor | GPIO10 | none, the pin is never driven |
+| Wake from sleep | touch or shake | touch only; without a touch pad, unplug and plug in again |
+
+In the Arduino IDE, set `KEDIP_BOARD_MOCHI` to 1 near the top of `kedip/firmware/kedip_pet/kedip_pet.ino`.
+With arduino-cli, add `--build-property compiler.cpp.extra_flags=-DKEDIP_BOARD_MOCHI=1`.
+
+Where the pin numbers come from: three open Mochi firmware projects that use them (QBIT, Saibotaibai, The
+Mochi by Huykhong). They were **not** measured on a board, and a seller may wire a board differently. If the
+screen stays dark and the on-board light blinks fast, your board uses other pins: change the numbers and build
+again. The behaviour rules and the eyes are the same files in both builds, so the PC tests cover both; the
+pin and double-tap code in `kedip_pet.ino` is covered by no test.
+
+To make two Mochi boards meet: put them a hand's width apart and plug both in within a few seconds of each
+other. Each calls for 8 seconds. If they miss, double tap both. "Close enough" is the same `MEET_RSSI` setting
+as in section 7, and it has never been tried on these boards.
+
 ## 7. First test and calibration
 
 Open the Serial Monitor at 115200.
@@ -310,8 +346,8 @@ glue in `kedip_pet.ino` (pins, radio, sleep, saving) is not part of it. Only a r
 
 ## Compile status
 
-The sketch compiles. Checked on 9 Dec 2026 with arduino-cli 1.6.0 (the tool's output is kept in
-`kedip/firmware/build/compile_report.json`):
+The sketch compiles in both wirings. Checked on 10 Dec 2026 with arduino-cli 1.6.0 (the tool's output is kept in
+`kedip/firmware/build/compile_report.json`, with the size and SHA-256 of each binary):
 
 | Item | Value |
 |---|---|
@@ -320,12 +356,20 @@ The sketch compiles. Checked on 9 Dec 2026 with arduino-cli 1.6.0 (the tool's ou
 | Libraries | Adafruit SSD1306 2.5.18, Adafruit GFX Library 2.0.0, Adafruit BusIO 1.17.4 |
 | Program size | 1,026,299 bytes, 78 % of the 1,310,720-byte default app partition |
 | Global variables | 38,428 bytes, 11 % of RAM |
+| Program size, Mochi wiring | 1,024,085 bytes, 78 % |
+| Global variables, Mochi wiring | 38,148 bytes, 11 % of RAM |
 | Compiler errors | none |
 
 Ready-made binaries from that build:
 
 - `kedip/firmware/build/kedip_pet_merged_0x0.bin` - bootloader, partition table and app in one 4 MB image; flash at address 0x0.
 - `kedip/firmware/build/kedip_pet_app.bin` - the app only.
+- `kedip/firmware/build/kedip_pet_mochi_merged_0x0.bin` and `kedip/firmware/build/kedip_pet_mochi_app.bin` - the
+  same two files for the Mochi wiring.
+
+The binaries were rebuilt on 10 Dec 2026 after the second wiring was added to the sketch. The default build
+came out at the same size as on 9 Dec (1,026,299 bytes), but its file hash differs from the 9 Dec
+file, so treat these as new, equally untested files.
 
 What this does and does not prove: the code is valid for this board and fits in flash with room to spare.
 It does **not** prove the pet works. No binary has been flashed to a real board, so the screen, touch, shake,
