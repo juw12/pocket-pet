@@ -1,0 +1,344 @@
+// Kedip pocket pet - MVP firmware for the ESP32-C3 SuperMini.
+//
+// Board package : "esp32 by Espressif Systems" 3.x  (Arduino IDE: Boards Manager)
+// Board         : ESP32C3 Dev Module, "USB CDC On Boot: Enabled"
+// Libraries     : Adafruit SSD1306, Adafruit GFX Library, Adafruit BusIO
+//
+// Wiring (see kedip/docs/BUILD.md):
+//   OLED SSD1306 0.96" I2C : SDA -> GPIO6, SCL -> GPIO7, VCC -> 3V3, GND -> GND
+//   TTP223 touch pad       : OUT -> GPIO3 (HIGH while touched), VCC -> 3V3
+//   SW-18010P shake switch : one leg -> GPIO4, other leg -> GND
+//   Haptic coin motor      : GPIO10 -> 1 k -> S8050 base (10 k base to GND), motor on the collector
+//
+// Behaviour lives in KedipBrain.h, drawing in KedipEyes.h. This file is only the hardware glue:
+// inputs, display, radio, friend storage and deep sleep.
+
+#include <Arduino.h>
+#include <Wire.h>
+#include <WiFi.h>
+#include <esp_now.h>
+#include <esp_wifi.h>
+#include <esp_sleep.h>
+#include <Preferences.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#include "KedipBrain.h"
+#include "KedipEyes.h"
+
+// ---------------------------------------------------------------- settings you may change
+const uint8_t PIN_SDA = 6;
+const uint8_t PIN_SCL = 7;
+const uint8_t PIN_TOUCH = 3;   // must be GPIO0-5 to wake the C3 from deep sleep
+const uint8_t PIN_SHAKE = 4;   // must be GPIO0-5 to wake the C3 from deep sleep
+const uint8_t PIN_HAPTIC = 10;
+
+const bool FLIP_DISPLAY = false;     // true if the eyes come out upside down in your shell
+const uint8_t OLED_ADDRESS = 0x3C;   // most 0.96" modules; a few are 0x3D
+const uint8_t OLED_CONTRAST = 0x60;  // 0x00-0xFF; lower saves battery
+const bool HAS_HAPTIC = true;        // false if you left the motor out
+const bool DEBUG_SERIAL = true;      // prints RSSI of every beacon: use it to calibrate MEET_RSSI
+
+const uint8_t ESPNOW_CHANNEL = 1;
+const uint8_t SHAKE_PULSES = 4;         // switch closures inside SHAKE_WINDOW_MS that count as a shake
+const uint32_t SHAKE_WINDOW_MS = 600;
+const uint32_t HOLD_MS = 1200;          // touch longer than this = show friend count
+const uint32_t SHAKE_REARM_S = 300;     // after a shake-wake, ignore shakes this long (bag protection)
+const uint32_t FRAME_MS = 33;
+
+// ---------------------------------------------------------------- state
+using kedip::Brain;
+using kedip::Eyes;
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+Preferences store;
+Brain brain;
+Eyes eyes;
+
+struct __attribute__((packed)) Beacon {
+  char magic[4];  // "KDP1"
+  uint32_t id;
+  uint8_t flags;
+  uint8_t friendCount;
+};
+
+struct ReceivedBeacon {
+  uint32_t id;
+  uint8_t flags;
+  int8_t rssi;
+};
+
+const uint8_t BROADCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+QueueHandle_t beaconQueue = nullptr;
+volatile uint16_t shakePulses = 0;
+bool radioOn = false;
+bool startedAsPeek = false;
+bool wasTouched = false;
+bool holdFired = false;
+bool sessionTouched = false;
+uint32_t touchStart = 0;
+uint32_t shakeWindowStart = 0;
+uint32_t shakeQuietUntil = 0;
+uint32_t nextBeaconAt = 0;
+uint8_t hapticQueue = 0;
+uint32_t hapticEdgeAt = 0;
+bool hapticHigh = false;
+
+// ---------------------------------------------------------------- friend book (flash)
+void loadFriends() {
+  store.begin("kedip", false);
+  const size_t bytes = store.getBytesLength("friends");
+  if (bytes >= sizeof(uint32_t) && bytes <= sizeof(brain.friends)) {
+    store.getBytes("friends", brain.friends, bytes);
+    brain.friendCount = bytes / sizeof(uint32_t);
+  }
+}
+
+void saveFriends() {
+  if (brain.friendCount == 0) {
+    store.remove("friends");
+  } else {
+    store.putBytes("friends", brain.friends, brain.friendCount * sizeof(uint32_t));
+  }
+  brain.dirty = false;
+}
+
+// ---------------------------------------------------------------- radio (ESP-NOW broadcast, only while calling)
+void onBeacon(const esp_now_recv_info_t *info, const uint8_t *data, int length) {
+  if (length != sizeof(Beacon) || memcmp(data, "KDP1", 4) != 0) return;
+  Beacon packet;
+  memcpy(&packet, data, sizeof(packet));
+  ReceivedBeacon received = {packet.id, packet.flags, (int8_t)info->rx_ctrl->rssi};
+  xQueueSend(beaconQueue, &received, 0);
+}
+
+void radioStart() {
+  if (radioOn) return;
+  WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);  // short range is the point; also kinder to the SuperMini antenna
+  esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (esp_now_init() != ESP_OK) {
+    WiFi.mode(WIFI_OFF);
+    return;
+  }
+  esp_now_register_recv_cb(onBeacon);
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, BROADCAST, 6);
+  peer.channel = ESPNOW_CHANNEL;
+  peer.ifidx = WIFI_IF_STA;
+  peer.encrypt = false;
+  esp_now_add_peer(&peer);
+  radioOn = true;
+}
+
+void radioStop() {
+  if (!radioOn) return;
+  esp_now_deinit();
+  WiFi.mode(WIFI_OFF);
+  radioOn = false;
+}
+
+void sendBeacon() {
+  Beacon packet;
+  memcpy(packet.magic, "KDP1", 4);
+  packet.id = brain.selfId;
+  packet.flags = kedip::FLAG_CALLING;
+  packet.friendCount = brain.friendCount;
+  esp_now_send(BROADCAST, (const uint8_t *)&packet, sizeof(packet));
+}
+
+// ---------------------------------------------------------------- deep sleep
+// armShake = true : wake on touch or shake.
+// armShake = false: wake on touch, or on a timer that only re-arms the shake switch.
+void powerDown(bool armShake, bool displayReady) {
+  if (displayReady) display.ssd1306_command(SSD1306_DISPLAYOFF);
+  radioStop();
+  digitalWrite(PIN_HAPTIC, LOW);
+  esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_TOUCH, ESP_GPIO_WAKEUP_GPIO_HIGH);
+  if (armShake) {
+    esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_SHAKE, ESP_GPIO_WAKEUP_GPIO_LOW);
+  } else {
+    esp_sleep_enable_timer_wakeup((uint64_t)SHAKE_REARM_S * 1000000ULL);
+  }
+  if (DEBUG_SERIAL) Serial.flush();
+  esp_deep_sleep_start();
+}
+
+void IRAM_ATTR onShakePulse() {
+  shakePulses = shakePulses + 1;
+}
+
+// ---------------------------------------------------------------- setup
+void setup() {
+  pinMode(PIN_HAPTIC, OUTPUT);
+  digitalWrite(PIN_HAPTIC, LOW);
+  pinMode(PIN_TOUCH, INPUT_PULLDOWN);
+  pinMode(PIN_SHAKE, INPUT_PULLUP);
+
+  const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
+  if (cause == ESP_SLEEP_WAKEUP_TIMER) {
+    powerDown(true, false);  // the timer only re-arms the shake switch; the display stays off
+  }
+  if (cause == ESP_SLEEP_WAKEUP_GPIO) {
+    const uint64_t pins = esp_sleep_get_gpio_wakeup_status();
+    startedAsPeek = (pins & (1ULL << PIN_SHAKE)) && !(pins & (1ULL << PIN_TOUCH));
+  }
+
+  setCpuFrequencyMhz(80);  // enough for the eyes and ESP-NOW, saves a few mA
+  if (DEBUG_SERIAL) Serial.begin(115200);
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setClock(400000);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+    // No display found: blink the on-board LED (GPIO8, active low) so the fault is visible.
+    pinMode(8, OUTPUT);
+    for (;;) {
+      digitalWrite(8, !digitalRead(8));
+      delay(150);
+    }
+  }
+  display.setRotation(FLIP_DISPLAY ? 2 : 0);
+  display.ssd1306_command(SSD1306_SETCONTRAST);
+  display.ssd1306_command(OLED_CONTRAST);
+  display.clearDisplay();
+  display.display();
+
+  beaconQueue = xQueueCreate(8, sizeof(ReceivedBeacon));
+  brain.selfId = (uint32_t)(ESP.getEfuseMac() >> 16);
+  loadFriends();
+  randomSeed(esp_random());
+  attachInterrupt(digitalPinToInterrupt(PIN_SHAKE), onShakePulse, FALLING);
+
+  const uint32_t now = millis();
+  shakeQuietUntil = now + 1500;  // the pulses of the wake-up shake itself are not a second shake
+  brain.begin(now, startedAsPeek);
+  if (DEBUG_SERIAL) {
+    Serial.printf("Kedip %08lX  friends=%u  peek=%d\n", (unsigned long)brain.selfId, brain.friendCount, startedAsPeek);
+    Serial.println("keys: r = forget all friends, + = add a fake friend (test unlocks), s = sleep now");
+  }
+}
+
+// ---------------------------------------------------------------- inputs
+void readTouch(uint32_t now) {
+  const bool touched = digitalRead(PIN_TOUCH) == HIGH;
+  if (touched && !wasTouched) {
+    touchStart = now;
+    holdFired = false;
+  }
+  if (touched && !holdFired && now - touchStart >= HOLD_MS) {
+    holdFired = true;
+    sessionTouched = true;
+    brain.hold(now);
+  }
+  if (!touched && wasTouched && !holdFired && now - touchStart >= 30) {
+    sessionTouched = true;
+    brain.touch(now);
+  }
+  wasTouched = touched;
+}
+
+void readShake(uint32_t now) {
+  noInterrupts();
+  const uint16_t pulses = shakePulses;
+  interrupts();
+  if ((int32_t)(now - shakeQuietUntil) < 0) {
+    noInterrupts();
+    shakePulses = 0;
+    interrupts();
+    shakeWindowStart = now;
+    return;
+  }
+  if (pulses >= SHAKE_PULSES) {
+    brain.shake(now);
+    shakeQuietUntil = now + 2000;
+  } else if (now - shakeWindowStart > SHAKE_WINDOW_MS) {
+    noInterrupts();
+    shakePulses = 0;
+    interrupts();
+    shakeWindowStart = now;
+  }
+}
+
+void readSerial(uint32_t now) {
+  if (!DEBUG_SERIAL || !Serial.available()) return;
+  const int key = Serial.read();
+  if (key == 'r') {
+    brain.friendCount = 0;
+    saveFriends();
+    Serial.println("friends cleared");
+  } else if (key == '+') {
+    // Pretend a new pet is right here: lets you see every unlock with only one or two units.
+    const uint32_t fakeId = 0xF0000000UL | (esp_random() & 0x00FFFFFFUL);
+    brain.shake(now);
+    brain.beacon(fakeId, kedip::FLAG_CALLING, -30, now);
+    brain.beacon(fakeId, kedip::FLAG_CALLING, -30, now + 1);
+    Serial.printf("fake friend added, friends=%u\n", brain.friendCount);
+  } else if (key == 's') {
+    powerDown(true, true);
+  }
+}
+
+void runHaptic(uint32_t now) {
+  if (brain.hapticPulses) {
+    hapticQueue += brain.hapticPulses;
+    brain.hapticPulses = 0;
+  }
+  if (!HAS_HAPTIC) {
+    hapticQueue = 0;
+    return;
+  }
+  if ((int32_t)(now - hapticEdgeAt) < 0) return;
+  if (hapticHigh) {
+    digitalWrite(PIN_HAPTIC, LOW);
+    hapticHigh = false;
+    hapticEdgeAt = now + 110;
+  } else if (hapticQueue) {
+    digitalWrite(PIN_HAPTIC, HIGH);
+    hapticHigh = true;
+    hapticQueue -= 1;
+    hapticEdgeAt = now + 70;
+  }
+}
+
+// ---------------------------------------------------------------- loop
+void loop() {
+  const uint32_t frameStart = millis();
+  uint32_t now = frameStart;
+
+  readTouch(now);
+  readShake(now);
+  readSerial(now);
+
+  if (brain.calling) {
+    radioStart();
+    if (radioOn && (int32_t)(now - nextBeaconAt) >= 0) {
+      nextBeaconAt = now + kedip::BEACON_MS;
+      sendBeacon();
+    }
+  } else {
+    radioStop();
+  }
+
+  ReceivedBeacon received;
+  while (xQueueReceive(beaconQueue, &received, 0) == pdTRUE) {
+    if (DEBUG_SERIAL) Serial.printf("beacon %08lX rssi %d\n", (unsigned long)received.id, received.rssi);
+    brain.beacon(received.id, received.flags, received.rssi, now);
+  }
+
+  brain.tick(now, esp_random());
+  if (brain.dirty) saveFriends();
+  runHaptic(now);
+
+  eyes.setMood(brain.mood);
+  eyes.update(now, esp_random());
+  eyes.draw(display, now, brain.friendCount);
+  display.display();
+
+  if (brain.wantsSleep) {
+    // A shake-wake that nobody touched came from a pocket or bag: stay deaf to shakes for a while.
+    powerDown(!(startedAsPeek && !sessionTouched), true);
+  }
+
+  const uint32_t spent = millis() - frameStart;
+  if (spent < FRAME_MS) delay(FRAME_MS - spent);
+}

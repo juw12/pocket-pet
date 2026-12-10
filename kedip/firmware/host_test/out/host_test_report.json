@@ -1,0 +1,144 @@
+{
+  "compiler": "clang version 22.1.8",
+  "system": "Windows AMD64",
+  "gfx_library": "Adafruit GFX Library 2.0.0",
+  "brain": {
+    "lines_simulator": 698831,
+    "lines_firmware": 698831,
+    "mismatching_lines": 0,
+    "first_mismatch": null,
+    "coverage": {
+      "scenarios": 400,
+      "events": 698431,
+      "moodsSeen": {
+        "NEUTRAL": 136388,
+        "HAPPY": 201283,
+        "SLEEPY": 87210,
+        "DIZZY": 96730,
+        "LOVE": 17803,
+        "SURPRISED": 13755,
+        "SAD": 13335,
+        "SLEEP": 30254,
+        "WINK": 24624,
+        "STAR": 17885,
+        "CAT": 13074,
+        "COUNT": 46090
+      },
+      "meets": 7418,
+      "newFriends": 498,
+      "sleeps": 7904,
+      "wakes": 4738,
+      "tricks": 2146
+    },
+    "pass": true
+  },
+  "eyes": {
+    "frames_simulator": 3652,
+    "frames_firmware": 3652,
+    "largest_state_difference": 0.0001,
+    "still": {
+      "NEUTRAL": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 2608,
+        "lit_simulator": 2608
+      },
+      "HAPPY": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1142,
+        "lit_simulator": 1142
+      },
+      "SLEEPY": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1160,
+        "lit_simulator": 1160
+      },
+      "DIZZY": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1592,
+        "lit_simulator": 1592
+      },
+      "LOVE": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1494,
+        "lit_simulator": 1494
+      },
+      "SURPRISED": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 2456,
+        "lit_simulator": 2456
+      },
+      "SAD": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1548,
+        "lit_simulator": 1548
+      },
+      "SLEEP": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 429,
+        "lit_simulator": 429
+      },
+      "WINK": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1480,
+        "lit_simulator": 1480
+      },
+      "STAR": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 784,
+        "lit_simulator": 784
+      },
+      "CAT": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 1712,
+        "lit_simulator": 1712
+      },
+      "COUNT": {
+        "overlap": 1.0,
+        "differing_pixels": 0,
+        "lit_firmware": 835,
+        "lit_simulator": 835
+      }
+    },
+    "animation": {
+      "frames": 3640,
+      "identical_frames": 3640,
+      "mean_overlap": 1.0,
+      "worst_overlap": 1.0,
+      "worst_frame": 0,
+      "mean_differing_pixels": 0.0,
+      "max_differing_pixels": 0
+    },
+    "coverage": {
+      "frames": 3652,
+      "framesPerMood": {
+        "NEUTRAL": 661,
+        "HAPPY": 447,
+        "SLEEPY": 143,
+        "DIZZY": 145,
+        "LOVE": 112,
+        "SURPRISED": 113,
+        "SAD": 180,
+        "SLEEP": 257,
+        "WINK": 343,
+        "STAR": 171,
+        "CAT": 729,
+        "COUNT": 351
+      },
+      "blinkFrames": 136,
+      "stillFrames": 12
+    },
+    "pass": true
+  },
+  "pass": true
+}

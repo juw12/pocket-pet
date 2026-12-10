@@ -1,0 +1,65 @@
+name: verify
+
+# Re-runs the firmware-against-simulator test on compilers and machines other than the author's PC.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-test:
+    name: ${{ matrix.os }} ${{ matrix.cxx }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            cxx: g++
+          - os: ubuntu-24.04
+            cxx: clang++
+          - os: macos-14
+            cxx: clang++
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Get Adafruit GFX Library 2.0.0 (by commit, so the code under test cannot change)
+        run: |
+          mkdir -p kedip/firmware/host_test/Adafruit_GFX_Library
+          cd kedip/firmware/host_test/Adafruit_GFX_Library
+          git init -q
+          git fetch -q --depth 1 https://github.com/adafruit/Adafruit-GFX-Library 249bc2b105bdeb0022f7e4762e77a38e94aa0d7b
+          git checkout -q FETCH_HEAD
+          grep '^version=2.0.0' library.properties
+
+      - name: Rebuild and re-run every check
+        env:
+          KEDIP_CXX: ${{ matrix.cxx }}
+        run: python3 verify.py --full
+
+      - name: Report
+        if: always()
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          path = pathlib.Path("kedip/firmware/host_test/out/host_test_report.json")
+          report = json.loads(path.read_text())
+          eyes = report["eyes"]
+          print("compiler:", report.get("compiler"), "| system:", report.get("system"))
+          print("behaviour lines:", report["brain"]["lines_firmware"], "differing:", report["brain"]["mismatching_lines"])
+          print("frames:", eyes["frames_firmware"], "animation frames identical:", eyes["animation"]["identical_frames"],
+                "of", eyes["animation"]["frames"], "| largest number difference:", eyes["largest_state_difference"])
+          print("stills differing pixels:", {name: entry["differing_pixels"] for name, entry in eyes["still"].items()})
+          print("pass:", report["pass"])
+          EOF

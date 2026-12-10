@@ -1,0 +1,102 @@
+# Pocket Pet ("Kedip", working name)
+
+A cat-shaped pocket pet, 45.6 x 48.3 x 19.5 mm, with animated eyes on a small screen. Pat its head and it reacts.
+Shake two of them next to each other and they become friends: hearts on both, the friend is saved, and new eye
+expressions unlock at 1, 3 and 5 friends. Open design: printable shell, firmware, browser simulator, build guide.
+
+**Try it in the browser (one tap): https://juw12.github.io/pocket-pet/**
+
+![Two pets meeting in the simulator, phone view](kedip/docs/img/simulator_phone_met.png)
+
+## Read this first: what is not proven
+
+This is a design that has been checked on a computer. It is not a finished product.
+
+- **Never run on hardware.** The firmware compiles and its logic matches the simulator, but no binary has been
+  flashed to a board. Screen, touch, shake, radio pairing, sleep and wake-up are untested on a real pet.
+- **Not printed.** The shell passes its geometry checks in CAD. Nobody has printed it or put parts in it.
+- **Radio range is the main open risk.** "Close together" is decided from signal strength. Whether two pets can
+  tell touching from one metre apart, inside closed shells, is unknown until two are built.
+- **Battery life is an estimate** (3 to 10 days). No current has been measured.
+- **Not for sale.** A radio product may not be sold in Indonesia without a radio certificate (SDPPI), and this
+  one has none. Nothing here is an offer.
+- "Kedip" is a working name and is already used by another business, so it will change.
+
+## How this differs
+
+Prices and features are from the makers' own pages or shop listings, read on 9 Dec 2026.
+
+| Product | Price | What it is | Meets another one in person? |
+|---|---|---|---|
+| [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk |
+| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Not stated on the page read |
+| [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | Not stated on the page read |
+| [Mochi-style clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 100,000-270,000 | ESP32 and a screen face | Not stated in the listings read |
+| [Tamagotchi](https://tamagotchi.com/) | not captured | Virtual pet on a key chain | Yes, units connect |
+| **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **That is the whole point: shake two together and both remember** (simulated only, see above) |
+
+The difference in one line: the cheap ones are a face on a screen, alone; the ones that react to each other cost
+US$140 and up and sit on a desk. This one is built around meeting another owner's pet, at the price of the cheap ones.
+
+What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
+and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
+about 1 to 1.5 hours, and the favourite moment is watching two units interact.
+
+Limits of this comparison: it covers what is listed and reviewed in English and on Indonesian marketplaces;
+hobby projects with radio pairing already exist; a clone seller could add the same feature quickly. The
+difference is a design choice, not a protected invention.
+
+## What is proven, and how to re-run it
+
+One command checks everything below: `python verify.py` (about 10 seconds; needs Python 3 and Node.js).
+`python verify.py --full` also re-makes the reports instead of reading them (several minutes; it lists the
+tools it needs, and reports a missing tool as SKIP, never as a pass).
+
+| Claim | Evidence | Re-run on its own |
+|---|---|---|
+| The behaviour rules do what the guide says | 49 of 49 checks pass | `node kedip/simulator/test_core.js` |
+| The firmware's own C++ files give the same results as the simulator | 698,831 behaviour lines identical over 400 random scenarios; 3,652 of 3,652 screen frames identical to the pixel. The first run failed the pixel rule and is kept on file. | `kedip/firmware/host_test/run_host_test.py`, report in `kedip/firmware/host_test/out/host_test_report.json` |
+| The same test passes on other compilers | see "Second compiler" below | `.github/workflows/verify.yml` |
+| The firmware fits the chip | compiles for the ESP32-C3 at 1,026,299 bytes, 78 % of the app partition | `kedip/firmware/build/compile_report.json` |
+| The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `kedip/cad/build_pet.py`, report in `kedip/cad/out/check_report.json` |
+| The simulator works on a phone | no sideways scroll from 320 to 1440 px, light and dark, two pets meet within 6 s of one tap | open the link above |
+
+None of these rows tests the real pet. They show the design is consistent with itself.
+
+## Second compiler
+
+`.github/workflows/verify.yml` re-runs `python verify.py --full` on GitHub's machines on every push: g++ and
+clang++ on Linux, and clang++ on an Apple-silicon Mac. The author's PC used zig on Windows. Each run prints its
+compiler, system and the comparison result in the job summary.
+
+## Build two
+
+The guide is `kedip/docs/BUILD.md`: parts with links, wiring, assembly, flashing, and a bench log of 27 checks
+with a pass mark and a fallback for each (`kedip/docs/bench_log.csv`).
+
+- Parts: about Rp 160,800 per pet with your own printer (Rp 135,800 from linked listings, Rp 25,000 estimated).
+  The feature needs a pair, about Rp 322,000. Shopping list: `kedip/docs/prototype_kit_x2.csv`.
+- Time: about 3 hours of bench work for two, estimated, with the shells already printed.
+- Ready-made firmware: `kedip/firmware/build/kedip_pet_merged_0x0.bin`. Shell files: `kedip/cad/out/kedip_tub_print.stl`
+  and `kedip/cad/out/kedip_lid_print.stl`.
+
+If you build one, the filled-in bench log is the most useful thing you can send back, pass or fail.
+
+![The shell from CAD](kedip/cad/out/kedip_front.png)
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `kedip/simulator/` | The browser simulator and the rule checks. `kedip/simulator/kedip_core.js` holds the rules and the eye drawing. |
+| `kedip/firmware/kedip_pet/` | The Arduino sketch for the ESP32-C3 SuperMini |
+| `kedip/firmware/host_test/` | The test that runs the firmware's files on a PC against the simulator |
+| `kedip/cad/` | The script that builds the shell and checks every clearance, and its output |
+| `kedip/docs/` | Build guide, shopping list, bench log |
+
+## Licence and credits
+
+MIT, see `LICENSE`. The eye engine and the behaviour are original code. The simulator's drawing routines follow
+the algorithms of Adafruit_GFX (BSD licence), and the firmware uses the Adafruit SSD1306 and GFX libraries.
+
+Built by Juwen Lie with an AI coding assistant. Not a product of any employer.

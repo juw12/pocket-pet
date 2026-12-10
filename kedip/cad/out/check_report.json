@@ -1,0 +1,92 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "tub is a valid solid",
+      "ok": true,
+      "detail": "BRepCheck"
+    },
+    {
+      "name": "lid is a valid solid",
+      "ok": true,
+      "detail": "BRepCheck"
+    },
+    {
+      "name": "no interference (components vs shells vs each other)",
+      "ok": true,
+      "detail": "largest overlap 0.0000 mm3"
+    },
+    {
+      "name": "all listed clearances >= 0.3 mm",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "window covers OLED active area",
+      "ok": true,
+      "detail": "margin x 0.90, y 1.60 mm"
+    },
+    {
+      "name": "glass overlaps the window frame on every side",
+      "ok": true,
+      "detail": "smallest overlap 0.60 mm"
+    },
+    {
+      "name": "USB-C mouth flush with outer wall (+/-0.3)",
+      "ok": true,
+      "detail": "offset -0.00 mm"
+    },
+    {
+      "name": "wall left at USB recess >= 0.8",
+      "ok": true,
+      "detail": "1.00 mm"
+    },
+    {
+      "name": "pilot hole wall to cavity >= 1.2",
+      "ok": true,
+      "detail": "1.65 mm"
+    },
+    {
+      "name": "pilot hole wall to foot bottom >= 1.2",
+      "ok": true,
+      "detail": "1.95 mm"
+    },
+    {
+      "name": "M2x8 screw fits pilot depth",
+      "ok": true,
+      "detail": "engagement 6.0 of 8.0 mm"
+    },
+    {
+      "name": "depth stack fits with >= 1.5 mm for tape and wires",
+      "ok": true,
+      "detail": "cavity 15.9, parts 13.26, spare 2.64 mm"
+    }
+  ],
+  "info": {
+    "clearances_mm": {
+      "battery to MCU USB shell": 2.14,
+      "battery to OLED back parts": 0.5,
+      "battery to haptic motor": 1.0,
+      "touch sensor to OLED PCB": 1.1,
+      "touch sensor to charger": 2.76,
+      "charger PCB to tub wall": 0.86,
+      "MCU PCB to charger PCB": 2.3,
+      "shake switch to battery": 1.05,
+      "slide switch to charger": 0.88,
+      "haptic motor to tub wall": 0.5
+    },
+    "overall_mm": [
+      45.6,
+      48.3,
+      19.5
+    ],
+    "body_mm": [
+      45.6,
+      37.6,
+      19.5
+    ],
+    "tub_volume_cm3": 8.8,
+    "lid_volume_cm3": 3.75,
+    "shell_mass_g_pla_solid": 15.6
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "zig": "E:\\tools\\zig0171\\ziglang\\zig.exe",
+  "gfx": "E:\\tools\\arduino-cli\\user\\libraries\\Adafruit_GFX_Library\\src",
+  "brain": {
+    "lines_simulator": 698831,
+    "lines_firmware": 698831,
+    "mismatching_lines": 0,
+    "first_mismatch": null,
+    "coverage": {
+      "scenarios": 400,
+      "events": 698431,
+      "moodsSeen": {
+        "NEUTRAL": 136388,
+        "HAPPY": 201283,
+        "SLEEPY": 87210,
+        "DIZZY": 96730,
+        "LOVE": 17803,
+        "SURPRISED": 13755,
+        "SAD": 13335,
+        "SLEEP": 30254,
+        "WINK": 24624,
+        "STAR": 17885,
+        "CAT": 13074,
+        "COUNT": 46090
+      },
+      "meets": 7418,
+      "newFriends": 498,
+      "sleeps": 7904,
+      "wakes": 4738,
+      "tricks": 2146
+    },
+    "pass": true
+  },
+  "eyes": {
+    "frames_simulator": 3652,
+    "frames_firmware": 3652,
+    "largest_state_difference": 0.0001,
+    "still": {
+      "NEUTRAL": {
+        "overlap": 0.9632,
+        "differing_pixels": 96,
+        "lit_firmware": 2608,
+        "lit_simulator": 2512
+      },
+      "HAPPY": {
+        "overlap": 0.9125,
+        "differing_pixels": 104,
+        "lit_firmware": 1142,
+        "lit_simulator": 1130
+      },
+      "SLEEPY": {
+        "overlap": 0.9586,
+        "differing_pixels": 48,
+        "lit_firmware": 1160,
+        "lit_simulator": 1112
+      },
+      "DIZZY": {
+        "overlap": 0.8927,
+        "differing_pixels": 176,
+        "lit_firmware": 1592,
+        "lit_simulator": 1512
+      },
+      "LOVE": {
+        "overlap": 0.9451,
+        "differing_pixels": 82,
+        "lit_firmware": 1494,
+        "lit_simulator": 1412
+      },
+      "SURPRISED": {
+        "overlap": 0.9674,
+        "differing_pixels": 80,
+        "lit_firmware": 2456,
+        "lit_simulator": 2376
+      },
+      "SAD": {
+        "overlap": 0.9653,
+        "differing_pixels": 54,
+        "lit_firmware": 1548,
+        "lit_simulator": 1514
+      },
+      "SLEEP": {
+        "overlap": 0.9627,
+        "differing_pixels": 16,
+        "lit_firmware": 429,
+        "lit_simulator": 413
+      },
+      "WINK": {
+        "overlap": 0.9622,
+        "differing_pixels": 56,
+        "lit_firmware": 1480,
+        "lit_simulator": 1424
+      },
+      "STAR": {
+        "overlap": 0.9236,
+        "differing_pixels": 62,
+        "lit_firmware": 784,
+        "lit_simulator": 778
+      },
+      "CAT": {
+        "overlap": 0.9167,
+        "differing_pixels": 144,
+        "lit_firmware": 1712,
+        "lit_simulator": 1600
+      },
+      "COUNT": {
+        "overlap": 0.9557,
+        "differing_pixels": 37,
+        "lit_firmware": 835,
+        "lit_simulator": 798
+      }
+    },
+    "animation": {
+      "frames": 3640,
+      "identical_frames": 0,
+      "mean_overlap": 0.9374,
+      "worst_overlap": 0.6942,
+      "worst_frame": 1398,
+      "mean_differing_pixels": 89.26,
+      "max_differing_pixels": 176
+    },
+    "coverage": {
+      "frames": 3652,
+      "framesPerMood": {
+        "NEUTRAL": 661,
+        "HAPPY": 447,
+        "SLEEPY": 143,
+        "DIZZY": 145,
+        "LOVE": 112,
+        "SURPRISED": 113,
+        "SAD": 180,
+        "SLEEP": 257,
+        "WINK": 343,
+        "STAR": 171,
+        "CAT": 729,
+        "COUNT": 351
+      },
+      "blinkFrames": 136,
+      "stillFrames": 12
+    },
+    "pass": false
+  },
+  "pass": false
+}

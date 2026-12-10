@@ -1,0 +1,44 @@
+{
+  "brain": {
+    "scenarios": 400,
+    "events": 698431,
+    "moodsSeen": {
+      "NEUTRAL": 136388,
+      "HAPPY": 201283,
+      "SLEEPY": 87210,
+      "DIZZY": 96730,
+      "LOVE": 17803,
+      "SURPRISED": 13755,
+      "SAD": 13335,
+      "SLEEP": 30254,
+      "WINK": 24624,
+      "STAR": 17885,
+      "CAT": 13074,
+      "COUNT": 46090
+    },
+    "meets": 7418,
+    "newFriends": 498,
+    "sleeps": 7904,
+    "wakes": 4738,
+    "tricks": 2146
+  },
+  "eyes": {
+    "frames": 3652,
+    "framesPerMood": {
+      "NEUTRAL": 661,
+      "HAPPY": 447,
+      "SLEEPY": 143,
+      "DIZZY": 145,
+      "LOVE": 112,
+      "SURPRISED": 113,
+      "SAD": 180,
+      "SLEEP": 257,
+      "WINK": 343,
+      "STAR": 171,
+      "CAT": 729,
+      "COUNT": 351
+    },
+    "blinkFrames": 136,
+    "stillFrames": 12
+  }
+}
