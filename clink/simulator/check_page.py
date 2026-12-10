@@ -17,6 +17,9 @@ Checked at 390 px light and 1440 px dark, tapping only the big button:
   then the "Try 150 cm apart" button: both pets call, the hint says too far, then "Nobody answered", and
   both still have 0 friends; "Back to 10 cm" and one tap on the big button: they meet again.
   each face badge carries its name: wink, star, cat.
+Checked on three short phone screens (390 x 664, 360 x 640, 320 x 568), without scrolling:
+  the big button and both drawn pets are fully in view; one tap, and two links (parts cost, flasher) show
+  in view, each at least 44 px tall; the pets do not move when the links appear.
 """
 import datetime
 import json
@@ -29,6 +32,26 @@ PAGE = (HERE / "index.html").as_uri()
 OUT = HERE / "out"
 WIDTHS = [320, 390, 768, 1024, 1440]
 TAP_RUNS = [("light", 390), ("dark", 1440)]
+# what a phone shows under its address bar: iPhone 12 to 15, a common Android size, iPhone SE (1st)
+SHORT_SCREENS = [(390, 664), (360, 640), (320, 568)]
+
+FOLD = """
+() => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
+  const links = [...document.querySelectorAll('.quick a')];
+  return {
+    innerHeight: window.innerHeight, innerWidth: window.innerWidth, scrollY: window.scrollY,
+    scrollWidth: document.documentElement.scrollWidth,
+    button: box(document.getElementById('shakeBoth')),
+    drawings: [...document.querySelectorAll('canvas.body')].map(box),
+    petTop: box(document.querySelector('.pet')).top,
+    links: links.map(box),
+    linksShown: links.length === 2 && links.every((a) => getComputedStyle(a).visibility === 'visible'),
+    friends: [...document.querySelectorAll('.pet .status')].map(
+      (status) => Number((status.textContent.match(/friends\\s*(\\d+)/) || [0, -1])[1])),
+  };
+}
+"""
 
 STATE = """
 () => {
@@ -135,7 +158,7 @@ def main():
     shots = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
-    report = {"date": datetime.date.today().isoformat(), "loads": [], "taps": []}
+    report = {"date": datetime.date.today().isoformat(), "loads": [], "taps": [], "short": []}
     with sync_playwright() as playwright:
         browser, channel = open_browser(playwright)
         if browser is None:
@@ -231,17 +254,57 @@ def main():
                 load["errors"] = errors[:5]
                 report["loads"].append(load)
                 context.close()
+        for width, height in SHORT_SCREENS:
+            context = browser.new_context(viewport={"width": width, "height": height}, color_scheme="light",
+                                          device_scale_factor=2)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(PAGE, timeout=120000)
+            wait_for(page, lambda s: len(s["lit"]) >= 2 and all(count > 0 for count in s["lit"]), 3)
+            before = page.evaluate(FOLD)
+            in_view = lambda box, s: box["top"] >= 0 and box["bottom"] <= s["innerHeight"]
+            fold = {"theme": "light", "width": f"{width}x{height}", "button_bottom": round(before["button"]["bottom"]),
+                    "pets_bottom": round(max(box["bottom"] for box in before["drawings"])), "checks": {
+                "big button fully in view without scrolling": before["scrollY"] == 0 and in_view(before["button"], before),
+                "both drawn pets fully in view": len(before["drawings"]) == 2 and all(
+                    in_view(box, before) for box in before["drawings"]),
+            }}
+            page.click("#shakeBoth")
+            met = None
+            for step in range(60):
+                page.wait_for_timeout(100)
+                after = page.evaluate(FOLD)
+                if all(count == 1 for count in after["friends"]) and after["linksShown"]:
+                    met = round((step + 1) * 0.1, 1)
+                    break
+            page.wait_for_timeout(500)
+            after = page.evaluate(FOLD)
+            if shots:
+                page.screenshot(path=str(shots / f"short_{width}x{height}_met.png"))
+            fold["met_after_s"] = met
+            fold["links_bottom"] = round(max([box["bottom"] for box in after["links"]] or [0]))
+            fold["checks"]["after the meeting: two links in view, each at least 44 px tall"] = (
+                met is not None and after["scrollY"] == 0 and len(after["links"]) == 2
+                and all(in_view(box, after) and box["height"] >= 44 for box in after["links"]))
+            fold["checks"]["the pets did not move when the links appeared"] = abs(after["petTop"] - before["petTop"]) <= 1
+            fold["checks"]["no sideways scroll"] = (before["scrollWidth"] <= before["innerWidth"]
+                                                    and after["scrollWidth"] <= after["innerWidth"])
+            fold["checks"]["no script error"] = not errors
+            report["short"].append(fold)
+            context.close()
         browser.close()
 
+    entries = report["loads"] + report["taps"] + report["short"]
     failed = [f'{entry["theme"]} {entry["width"]}: {name}'
-              for entry in report["loads"] + report["taps"] for name, good in entry["checks"].items() if not good]
-    report["checks"] = sum(len(entry["checks"]) for entry in report["loads"] + report["taps"])
+              for entry in entries for name, good in entry["checks"].items() if not good]
+    report["checks"] = sum(len(entry["checks"]) for entry in entries)
     report["failed"] = failed
     report["pass"] = not failed
     OUT.mkdir(exist_ok=True)
     (OUT / "page_report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     slowest = max((tap.get("met_after_s") or 99) for tap in report["taps"])
-    print(f'{report["checks"]} checks, {len(failed)} failed; {len(report["loads"])} page loads; '
+    print(f'{report["checks"]} checks, {len(failed)} failed; {len(report["loads"]) + len(report["short"])} page loads; '
           f'slowest first meeting {slowest} s; browser {report["browser"]}')
     for line in failed:
         print("FAIL", line)

@@ -1,8 +1,9 @@
 # Pocket Pet ("Clink", working name)
 
-A cat-shaped pocket pet, 45.6 x 48.3 x 19.5 mm, with animated eyes on a small screen. Pat its head and it reacts.
-Shake two of them next to each other and they become friends: hearts on both, the friend is saved, and new eye
-expressions unlock at 1, 3 and 5 friends. Open design: printable shell, firmware, browser simulator, build guide.
+A design for a cat-shaped pocket pet, 45.6 x 48.3 x 19.5 mm, with animated eyes on a small screen. So far it is
+simulated only: it has never run on hardware. As designed, you pat its head and it reacts. Shake two of them next
+to each other and they become friends: hearts on both, the friend is saved, and new eye expressions unlock at
+1, 3 and 5 friends. Open design: printable shell, firmware, browser simulator, build guide.
 
 **Try it in the browser (one tap): https://juw12.github.io/pocket-pet/**
 
@@ -39,11 +40,12 @@ corrected it. Prices and features were read on 9 and 10 Dec 2026; the last colum
 | [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back" | A search tool; the maker's pages did not open from the author's network |
 | [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk | The maker's page |
 | [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | None found: not on the product page, and a search found no statement from the maker | The maker's page and a search tool |
+| [QBIT](https://github.com/SeanChangX/QBIT) | free firmware, source open for non-commercial use (CC BY-NC-SA 4.0); runs on the same ESP32-C3, OLED and touch parts as the Mochi boards | Desk robot face with an online network | Not in person. Owners become friends and send short "poke" messages through its server, over Wi-Fi, with an account. The firmware has no code for two units to sense each other | Its source, read by the author at commit `86be48b` (10 Dec 2026) |
 | [Mochi-style boards and clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 96,000-350,000 | ESP32 and a screen face | None found in the listings read | A search tool reading marketplace listings |
 | **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **It is the main feature: shake two together and both remember** (simulated only, see above) | |
 
 The difference in one line: what this adds is narrow. It is a Mochi-style moving-eye face that meets other
-ones, with every file open, at a parts cost of about Rp 160,800, and its firmware is also built for the
+ones in person, with every file open, at a parts cost of about Rp 160,800, and its firmware is also built for the
 ready-made Mochi boards people already own (see "Build two"; untested on a real board).
 
 ### Against the three closest
@@ -57,19 +59,34 @@ The three that already let two units meet for the least money, side by side. Rea
 | Files open | No | Yes, MIT | Yes, MIT |
 | What you buy | The toy, US$29.99-32.99 | An M5Stack board. Its cheapest pet runs on the Core2, [US$42.90](https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-3) at the maker's shop (read through a search tool, 10 Dec 2026) | Parts, about Rp 160,800. Or a Mochi-style board, one listed at Rp 100,000 |
 | What a meeting leaves | Games, gifts, visits | Gifts, hearts, food, toys | A saved friend, and new eye faces at 1, 3 and 5 friends |
-| Two pets meeting, tried in a browser before buying | None found | Its page draws single pets and shows video of real units; no two-pet meeting found in the page text (its scripts were not read) | Yes: [the simulator](https://juw12.github.io/pocket-pet/), one tap |
+| Two pets meeting, tried in a browser before buying | None found | No. Its four page scripts were read (1,036 lines, commit `2825191`): each canvas draws one pet, and the page shows video of real units | Yes: [the simulator](https://juw12.github.io/pocket-pet/), one tap |
 
-So the edge is three things, and none is proven on hardware: the lowest entry cost of the open ones, firmware
-for the Mochi boards already on sale, and a meeting anyone can try in a browser first. On everything else,
-above all on being real, the other two are ahead.
+So the edge is three things, and none is proven on hardware: the lowest entry cost of the open ones that meet
+in person, a meeting that needs no Wi-Fi, server or account on the Mochi boards already on sale, and a meeting
+anyone can try in a browser first. On everything else, above all on being real, the other two are ahead.
+QBIT is ahead too: it runs on those same boards today and its README counts 269 devices in 40 countries
+(10 Nov 2026). Its friends are made online, not by two units meeting.
 
 What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
 and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
 about 1 to 1.5 hours, and the favourite moment is watching two units interact.
 
-Limits of this comparison: it is two rounds of web search on two days, in English and Indonesian. Three open
-Mochi firmwares with browser flashers were found (QBIT, The Mochi by Huykhong, Saibotaibai); none was seen to
-pair two units, but they were not read line by line. Buyer reviews of the Indonesian boards could not be read.
+Limits of this comparison: it is two rounds of web search on two days, in English and Indonesian, and one
+reading of source code. An earlier version of this page counted three open Mochi firmwares and said none was
+seen to pair two units. Reading them on 10 Dec 2026 corrected that:
+
+- **QBIT** publishes its source. Its firmware folder (62 source files) has no ESP-NOW, no Bluetooth and no
+  signal-strength code. It does have friends: a request arrives from its server and is confirmed by holding
+  the touch pad. That is two owners linked online, from anywhere, not two units meeting.
+- **[The Mochi by Huykhong](https://themochi.huykhong.com/)** publishes a flasher but no source. Its feature
+  list and its changelog from version 1.0.0 name no feature between two units; its Bluetooth link is to an
+  Android phone, for notifications and directions. A binary cannot be read, so this rests on its own page.
+- **[Saibotaibai](https://saibotaibai.com/gundam-mochi.html)** is a build tutorial that uses The Mochi
+  firmware, not a third firmware.
+- One more open one, [Mochi by Rohit K. Shaw](https://github.com/shawrhit/Mochi), was read the same way: its
+  Bluetooth code receives phone notifications, nothing between two units.
+
+Buyer reviews of the Indonesian boards could not be read.
 A clone seller could add the same feature quickly. The difference is a design choice, not a protected invention.
 
 ## What is proven, and how to re-run it
@@ -85,7 +102,7 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 | The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
 | The firmware fits the chip | compiles for the ESP32-C3 at 1,028,759 bytes, 78 % of the app partition; the Mochi-board build is 1,028,065 bytes, 78 % | `clink/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `clink/cad/build_pet.py`, report in `clink/cad/out/check_report.json` |
-| The simulator works on a phone | 82 of 82 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces; at 150 cm apart both call, nobody answers and neither gains a friend | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
+| The simulator works on a phone | 100 of 100 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; on short phone screens (390 x 664, 360 x 640, 320 x 568) the big button and both pets are in view without scrolling; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces; at 150 cm apart both call, nobody answers and neither gains a friend | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
 | The settings typed over USB accept only valid values | 23,449 of 23,449 checks pass on a PC: every `meet` value from -200 to 100, every set of three pins from -1 to 22, and the brain's yes or no at every level. Never run on a board. | `clink/firmware/host_test/run_host_test.py console`, report in `clink/firmware/host_test/out/console_test_report.json` |
 
 None of these rows tests the real pet. They show the design is consistent with itself.
@@ -128,7 +145,8 @@ with a pass mark and a fallback for each (`clink/docs/bench_log.csv`).
   ([Tokopedia, shop Lutcyfus](https://www.tokopedia.com/lutcyfus/mesin-dasai-mochi-sudah-terpasang-kabel-layar-oled-tinggal-pasang-1737715513563383563),
   read through a search tool on 10 Dec 2026: ESP32-C3 and screen already wired, powered by USB-C; no touch pad
   and no battery are named), so about Rp 200,000 for a pair. The pin numbers (screen on GPIO20 and GPIO21,
-  touch on GPIO1) come from three open Mochi projects, not from that listing; a board wired another way shows
+  touch on GPIO1) are the defaults of two Mochi firmwares, read on 10 Dec 2026 in QBIT's source
+  ([its settings file](https://github.com/SeanChangX/QBIT/blob/86be48beaea7805c1e44a38963184c371d2c65f2/firmware/src/settings.cpp)) and on The Mochi's wiring list, not from that listing; a board wired another way shows
   nothing until its pins are typed into the console. These boards have no shake switch: a double tap, or
   plugging both in together, starts the call. On a board with no touch pad, plugging both in is the only way.
   Binary:
@@ -152,7 +170,15 @@ If you build one, the filled-in bench log is the most useful thing you can send 
 
 ## Licence and credits
 
-MIT, see `LICENSE`. The eye engine and the behaviour are original code. The simulator's drawing routines follow
-the algorithms of Adafruit_GFX (BSD licence), and the firmware uses the Adafruit SSD1306 and GFX libraries.
+MIT, see `LICENSE`, for the files in this repository. The eye engine and the behaviour are original code. The
+simulator's drawing routines follow the algorithms of Adafruit_GFX (BSD licence).
+
+The compiled firmware also contains other people's code, each under its own licence (read on 10 Dec 2026 in
+each project's licence file): the [Arduino core for ESP32](https://github.com/espressif/arduino-esp32/blob/master/LICENSE.md)
+(LGPL 2.1), [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306/blob/master/license.txt) and
+[Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library/blob/master/license.txt) (BSD), and
+[Adafruit BusIO](https://github.com/adafruit/Adafruit_BusIO/blob/master/LICENSE) (MIT). No check in `verify.py`
+covers licences, and nobody qualified has reviewed them. An earlier version of the build guide said "no GPL
+libraries, so you may sell products with it"; that skipped the LGPL core and is withdrawn.
 
 Built by Juwen Lie with an AI coding assistant. Not a product of any employer.

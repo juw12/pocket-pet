@@ -162,7 +162,7 @@
     "no script error": true
    },
    "met_after_s": 0.1,
-   "unanswered_after_s": 2.3
+   "unanswered_after_s": 3.6
   },
   {
    "theme": "light",
@@ -192,12 +192,62 @@
     "back to 10 cm: one tap and they meet": true,
     "no script error": true
    },
+   "met_after_s": 0.3,
+   "unanswered_after_s": 2.7
+  }
+ ],
+ "short": [
+  {
+   "theme": "light",
+   "width": "390x664",
+   "button_bottom": 273,
+   "pets_bottom": 552,
+   "checks": {
+    "big button fully in view without scrolling": true,
+    "both drawn pets fully in view": true,
+    "after the meeting: two links in view, each at least 44 px tall": true,
+    "the pets did not move when the links appeared": true,
+    "no sideways scroll": true,
+    "no script error": true
+   },
    "met_after_s": 0.1,
-   "unanswered_after_s": 2.3
+   "links_bottom": 362
+  },
+  {
+   "theme": "light",
+   "width": "360x640",
+   "button_bottom": 297,
+   "pets_bottom": 560,
+   "checks": {
+    "big button fully in view without scrolling": true,
+    "both drawn pets fully in view": true,
+    "after the meeting: two links in view, each at least 44 px tall": true,
+    "the pets did not move when the links appeared": true,
+    "no sideways scroll": true,
+    "no script error": true
+   },
+   "met_after_s": 0.1,
+   "links_bottom": 385
+  },
+  {
+   "theme": "light",
+   "width": "320x568",
+   "button_bottom": 297,
+   "pets_bottom": 539,
+   "checks": {
+    "big button fully in view without scrolling": true,
+    "both drawn pets fully in view": true,
+    "after the meeting: two links in view, each at least 44 px tall": true,
+    "the pets did not move when the links appeared": true,
+    "no sideways scroll": true,
+    "no script error": true
+   },
+   "met_after_s": 0.1,
+   "links_bottom": 385
   }
  ],
  "browser": "chrome 158.0.8127.108",
- "checks": 82,
+ "checks": 100,
  "failed": [],
  "pass": true
 }

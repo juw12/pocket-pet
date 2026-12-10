@@ -129,9 +129,11 @@ def check_simulator_page():
         return record(name, "FAIL", "no report: run python clink/simulator/check_page.py")
     report = load(report_path)
     facts["page_checks"] = report["checks"]
-    good = report["pass"] and not report["failed"] and len(report["loads"]) == 10 and len(report["taps"]) == 2
+    good = (report["pass"] and not report["failed"] and len(report["loads"]) == 10
+            and len(report["taps"]) == 2 and len(report.get("short", [])) == 3)
     record(name, "PASS" if good else "FAIL",
            f"{report['checks']} checks, {len(report['failed'])} failed, {len(report['loads'])} page loads, "
+           f"{len(report.get('short', []))} short phone screens, "
            f"browser: {report.get('browser', 'not recorded')}")
 
 

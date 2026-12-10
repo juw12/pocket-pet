@@ -237,8 +237,10 @@ and no motor. The sketch has a second wiring for them, chosen at build time:
 In the Arduino IDE, set `CLINK_BOARD_MOCHI` to 1 near the top of `clink/firmware/clink_pet/clink_pet.ino`.
 With arduino-cli, add `--build-property compiler.cpp.extra_flags=-DCLINK_BOARD_MOCHI=1`.
 
-Where the pin numbers come from: three open Mochi firmware projects that use them (QBIT, Saibotaibai, The
-Mochi by Huykhong). They were **not** measured on a board, and a seller may wire a board differently. If the
+Where the pin numbers come from: they are the defaults of two Mochi firmwares, read on 10 Dec 2026. QBIT sets
+touch 1, SDA 20, SCL 21 in [its settings file](https://github.com/SeanChangX/QBIT/blob/86be48beaea7805c1e44a38963184c371d2c65f2/firmware/src/settings.cpp); the wiring list on the page of The Mochi by Huykhong
+gives the same three, and the Saibotaibai tutorial, which uses The Mochi firmware, repeats them.
+They were **not** measured on a board, and a seller may wire a board differently. If the
 screen stays dark and the on-board light blinks fast, your board uses other pins. You do not need to rebuild:
 open the console ("Logs & Console" on the flasher page, or any serial monitor at 115200). The board repeats
 `no screen answered on SDA 20 / SCL 21` every 3 seconds and takes these commands:
@@ -365,7 +367,10 @@ about 2-3 mA average, roughly 3-4 days.
   not built or tested here.
 - No battery gauge. The cell's protection board cuts off when empty.
 - The friend book holds 64 friends.
-- Eye engine and behaviour are original code (no GPL libraries), so you may sell products with it.
+- Licences: the eye engine and behaviour are original code under this repository's MIT licence. The compiled
+  firmware also contains the Arduino core for ESP32 (LGPL 2.1) and the Adafruit SSD1306, GFX (BSD) and BusIO
+  (MIT) libraries. Nobody has checked what those ask of a product that is sold; read them first. The README's
+  "Licence and credits" section links each one.
   The simulator's drawing routines follow the algorithms of Adafruit_GFX (BSD licence); keep the credit
   line that sits above `class Gfx` in `clink/simulator/clink_core.js`.
 

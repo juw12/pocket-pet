@@ -34,6 +34,7 @@
   button.primary { width: 100%; min-height: 56px; }
   button.primary small { display: block; }
   #hint { min-height: 1.5em; }
+  .quick { display: none; margin: 0; }
   .want .links { display: flex; gap: 8px; flex-wrap: wrap; }
   .want a { flex: 1 1 130px; min-height: 44px; display: flex; align-items: center; justify-content: center;
     text-align: center; color: var(--text); padding: 6px 10px; }
@@ -62,7 +63,7 @@
     --shell-a: #8fd3c7; --shell-a-tab: #63b3a5; --shell-b: #f4b4a0; --shell-b-tab: #d88e77;
   }
   body { font: 15px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; }
-  h1, h2, button, summary, .newface, .want a {
+  h1, h2, button, summary, .newface, .want a, .quick a {
     font-family: Bahnschrift, "Arial Narrow", "Roboto Condensed", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
     font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.05em; }
   .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 12px 32px; }
@@ -95,9 +96,9 @@
     transform: rotate(8deg); }
   .side { padding: 4px 16px 18px; display: grid; gap: 14px; align-content: start; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-size: 24px; min-height: 60px;
-    box-shadow: 0 5px 0 var(--press); margin-bottom: 5px; }
+    box-shadow: 0 5px 0 var(--press); margin-bottom: 5px; line-height: 1.1; }
   button.primary:active { transform: translateY(5px); box-shadow: none; }
-  button.primary small { font-size: 13px; letter-spacing: 0.02em; text-transform: none; font-weight: 400;
+  button.primary small { font-size: 13px; line-height: 1.25; letter-spacing: 0.02em; text-transform: none; font-weight: 400;
     font-family: Georgia, "Times New Roman", serif; }
   #hint { margin-top: 10px; font-style: italic; }
   .want { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 12px 0; }
@@ -119,13 +120,39 @@
     .pet { padding: 14px; }
     .side { padding: 24px 28px 24px 4px; }
   }
+  @media (max-width: 899px) {
+    /* one column: the big button sits above the pets, so a short phone screen shows both without scrolling */
+    main { display: flex; flex-direction: column; }
+    .side { display: contents; }
+    .go { order: -1; padding: 14px 16px 0; }
+    .side > :not(.go) { margin: 0 16px 14px; }
+    .side > .note { margin-bottom: 18px; }
+    .stage { padding-top: 6px; }
+    /* one row, two states: a plain note before the first meeting, two links after it. Same height in both,
+       so the pets below do not jump. */
+    .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center;
+      margin-top: 6px; min-height: 44px; }
+    .quick span { grid-area: 1 / 1 / 2 / 3; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .quick a { grid-row: 1; min-height: 44px; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 4px 6px; border: 2px solid var(--ink); border-radius: 4px; color: var(--text);
+      text-decoration: none; font-weight: 700; font-size: 13px; visibility: hidden; }
+    .quick a:nth-of-type(1) { grid-column: 1; }
+    .quick a:nth-of-type(2) { grid-column: 2; }
+    .go.met .quick a { visibility: visible; }
+    .go.met .quick span { visibility: hidden; }
+  }
   @media (max-width: 520px) {
-    .spec { display: grid; gap: 3px; }
+    header { padding: 40px 14px 12px; }
+    h1 { font-size: 44px; }
+    .brand p { margin-top: 6px; }
+    #theme { position: absolute; top: 8px; right: 10px; padding: 4px 10px; }
+    .spec { margin-top: 8px; gap: 2px 14px; }
     .spec li { padding: 0; border-left: 0; }
   }
   @media (max-width: 420px) {
     .buttons { gap: 4px; }
     .buttons button { font-size: 11.5px; letter-spacing: 0; padding: 6px 0; }
+    .quick a { font-size: 12px; letter-spacing: 0.02em; }
     .newface { top: 36px; right: 6px; font-size: 11px; }
   }
 </style>
@@ -153,9 +180,14 @@
     <div class="go">
       <button class="primary" id="shakeBoth">Shake both</button>
       <p id="hint" aria-live="polite"></p>
+      <p class="quick" id="quick">
+        <span>Simulated in your browser. Never run on a real board.</span>
+        <a href="https://github.com/juw12/pocket-pet/blob/main/clink/docs/BUILD.md">Parts: Rp 160,800</a>
+        <a href="../flash/">Flash two boards</a>
+      </p>
     </div>
     <div class="want" id="want" hidden>
-      <p>The Mochi-style boards on sale (Rp 96,000-350,000) show a face, alone. This firmware lets two of them meet.</p>
+      <p>The Mochi-style boards on sale (Rp 96,000-350,000) show a face, alone. This firmware lets two of them meet in person, with no Wi-Fi and no account.</p>
       <div class="links">
         <a href="../flash/">Put it on two boards</a>
         <a href="https://github.com/juw12/pocket-pet/blob/main/clink/docs/BUILD.md">Build one: parts Rp 160,800</a>
@@ -211,6 +243,7 @@
   const hint = document.getElementById('hint');
   const primary = document.getElementById('shakeBoth');
   const want = document.getElementById('want');
+  const go = document.querySelector('.go');
 
   // A still picture of one face, drawn by the same eye engine as the pet's screen.
   function faceCanvas(mood) {
@@ -423,6 +456,7 @@
       pet.unanswered = false;
     });
     want.hidden = true;
+    go.classList.remove('met');
     log('both pets forgot their friends');
   });
   document.addEventListener('keydown', (event) => {
@@ -633,7 +667,10 @@
       lastLabel = label;
       primary.innerHTML = label;
     }
-    if (want.hidden && knowEachOther()) want.hidden = false;
+    if (want.hidden && knowEachOther()) {
+      want.hidden = false;
+      go.classList.add('met');
+    }
     const text = hintText();
     if (text !== lastHint) {
       lastHint = text;
