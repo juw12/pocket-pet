@@ -56,7 +56,7 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 |---|---|---|
 | The behaviour rules do what the guide says | 49 of 49 checks pass | `node kedip/simulator/test_core.js` |
 | The firmware's own C++ files give the same results as the simulator | 698,831 behaviour lines identical over 400 random scenarios; 3,652 of 3,652 screen frames identical to the pixel. The first run failed the pixel rule and is kept on file. | `kedip/firmware/host_test/run_host_test.py`, report in `kedip/firmware/host_test/out/host_test_report.json` |
-| The same test passes on other compilers | see "Second compiler" below | `.github/workflows/verify.yml` |
+| The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
 | The firmware fits the chip | compiles for the ESP32-C3 at 1,026,299 bytes, 78 % of the app partition | `kedip/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `kedip/cad/build_pet.py`, report in `kedip/cad/out/check_report.json` |
 | The simulator works on a phone | no sideways scroll from 320 to 1440 px, light and dark, two pets meet within 6 s of one tap | open the link above |
@@ -65,9 +65,20 @@ None of these rows tests the real pet. They show the design is consistent with i
 
 ## Second compiler
 
-`.github/workflows/verify.yml` re-runs `python verify.py --full` on GitHub's machines on every push: g++ and
-clang++ on Linux, and clang++ on an Apple-silicon Mac. The author's PC used zig on Windows. Each run prints its
-compiler, system and the comparison result in the job summary.
+A worry with a PC test is that the PC's maths library rounds differently from another one. So the same test
+runs on GitHub's machines on every push (`.github/workflows/verify.yml`). Results of
+[run 48451419876](https://github.com/juw12/pocket-pet/actions/runs/48451419876) on 10 Dec 2026, with the author's PC in the first row:
+
+| Machine | Compiler | Behaviour lines identical to the simulator | Screen frames identical |
+|---|---|---|---|
+| Windows, x86_64 (author's PC) | zig, clang 22.1.8 | 698,831 of 698,831 | 3,652 of 3,652 |
+| Linux, x86_64 | g++ 13.3.0 | 698,831 of 698,831 | 3,652 of 3,652 |
+| Linux, x86_64 | clang 18.1.3 | 698,831 of 698,831 | 3,652 of 3,652 |
+| Linux, arm64 | g++ 13.3.0 | 698,831 of 698,831 | 3,652 of 3,652 |
+| macOS, arm64 | Apple clang 21.0.0 | 698,831 of 698,831 | 3,652 of 3,652 |
+
+Limit: these are five PC-class setups with three maths libraries. The pet's chip (ESP32-C3) has no floating-point
+hardware and uses its own software library, which none of these runs. Only a real board closes that gap.
 
 ## Build two
 

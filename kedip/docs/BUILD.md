@@ -285,9 +285,13 @@ script uses zig, whose path is `KEDIP_ZIG`), `KEDIP_GFX` is the `src` folder of 
 Report: `kedip/firmware/host_test/out/host_test_report.json`. Picture:
 `kedip/firmware/host_test/out/eyes_firmware_vs_simulator.png`. The compare step takes a few minutes.
 
+The same test was repeated on four of GitHub's machines on 10 Dec 2026 (g++ 13.3.0 and clang 18.1.3 on Linux
+x86_64, g++ 13.3.0 on Linux arm64, Apple clang 21.0.0 on macOS arm64): all 698,831 lines and all 3,652 frames
+identical on each. The table is in `README.md`.
+
 What this does not cover: it draws on the library's memory canvas, not through the SSD1306 screen driver; the
-PC's `sinf` could differ from the chip's in the last digit; and the glue in `kedip_pet.ino` (pins, radio,
-sleep, saving) is not part of it. Only a real board tests those.
+chip has no floating-point hardware and uses its own software maths library, which no PC run exercises; and the
+glue in `kedip_pet.ino` (pins, radio, sleep, saving) is not part of it. Only a real board tests those.
 
 ## Compile status
 
