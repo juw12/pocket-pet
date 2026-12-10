@@ -109,6 +109,10 @@ The TP4056 module ships set to 1 A charging. That is four times too much for a 2
 
 ## 4. Wiring
 
+![Wiring of the pocket shell build: screen, touch pad, shake switch and motor stage on the left of the board, charger, switch, diode and battery on the right](img/wiring.svg)
+
+The same circuit as text, for a terminal or a printout:
+
 ```
                          ESP32-C3 SuperMini
                         +-------------------+
@@ -180,8 +184,8 @@ and no motor. The sketch has a second wiring for them, chosen at build time:
 
 | | Pocket shell (default) | Mochi board (`-DKEDIP_BOARD_MOCHI=1`) |
 |---|---|---|
-| Screen | SDA GPIO6, SCL GPIO7 | SDA GPIO20, SCL GPIO21; if no screen answers, the two are swapped and tried again |
-| Touch | GPIO3 | GPIO1 |
+| Screen | SDA GPIO6, SCL GPIO7 | SDA GPIO20, SCL GPIO21; if no screen answers, the two are swapped and tried again. Changeable with `pins` |
+| Touch | GPIO3 | GPIO1. Changeable with `pins`; `watch` finds it |
 | Shake | switch on GPIO4 | none: a double tap (two taps within 0.45 s) calls for friends, and the board calls once when it is plugged in |
 | Motor | GPIO10 | none, the pin is never driven |
 | Wake from sleep | touch or shake | touch only; without a touch pad, unplug and plug in again |
@@ -191,12 +195,25 @@ With arduino-cli, add `--build-property compiler.cpp.extra_flags=-DKEDIP_BOARD_M
 
 Where the pin numbers come from: three open Mochi firmware projects that use them (QBIT, Saibotaibai, The
 Mochi by Huykhong). They were **not** measured on a board, and a seller may wire a board differently. If the
-screen stays dark and the on-board light blinks fast, your board uses other pins: change the numbers and build
-again. The behaviour rules and the eyes are the same files in both builds, so the PC tests cover both; the
-pin and double-tap code in `kedip_pet.ino` is covered by no test.
+screen stays dark and the on-board light blinks fast, your board uses other pins. You do not need to rebuild:
+open the console ("Logs & Console" on the flasher page, or any serial monitor at 115200). The board repeats
+`no screen answered on SDA 20 / SCL 21` every 3 seconds and takes these commands:
+
+| Type, then Enter | What it does |
+|---|---|
+| `?` | Shows the current pins and meet level |
+| `pins 8 9 1` | Screen SDA, screen SCL, touch pin. Kept in flash, then the board restarts. Screen pins: 0-10, 20, 21. Touch pin: 0-5 (only those can wake the chip) |
+| `pins default` | Back to 20, 21, 1 |
+| `watch` | For 15 seconds prints every change on GPIO0-5: touch the pad and see which pin follows your finger |
+| `meet -55` | The "close enough" level, see section 7 |
+
+The pin numbers to try come from the seller's listing or from the labels on the board; the firmware does not
+search for the screen by itself. The behaviour rules and the eyes are the same files in both builds, so the PC
+tests cover both. The command rules (which numbers are accepted) pass a PC test; the pin, double-tap and
+console code in `kedip_pet.ino` is covered by no test and has never run on a board.
 
 To make two Mochi boards meet: put them a hand's width apart and plug both in within a few seconds of each
-other. Each calls for 8 seconds. If they miss, double tap both. "Close enough" is the same `MEET_RSSI` setting
+other. Each calls for 8 seconds. If they miss, double tap both. "Close enough" is the same `meet` setting
 as in section 7, and it has never been tried on these boards.
 
 ## 7. First test and calibration
@@ -214,9 +231,14 @@ Open the Serial Monitor at 115200.
 | Leave it 45 s | Sleepy at 20 s, asleep at about 46 s. Tap to wake. |
 | Two pets, shake both, touching | Hearts on both, friend count +1 on both |
 
-Calibrating "close enough": while two pets call each other the monitor prints `beacon <id> rssi <n>`.
-Note the numbers when the pets touch and at 1 m apart. Set `MEET_RSSI` in `KedipBrain.h` between the two
-(default -50). Do this with the shells closed; plastic and your hand change the signal.
+Calibrating "close enough": while two pets call each other the monitor prints
+`beacon <id> rssi <n> (close enough, meet at -50)` or `(too far, ...)`. Note the numbers when the pets touch
+and at 1 m apart, then type `meet <n>` with a number between the two, for example `meet -55`, and press Enter.
+It takes effect at once, is kept after power off, and needs no rebuild or re-flash. Do it on both pets, with
+the shells closed; plastic and your hand change the signal. Type `?` to see the current value. The pet only
+answers while it is awake: tap it first. The browser flasher has the same console under "Logs & Console".
+This command is new: its rules pass a PC test (see "Settings console" below) and it compiles, but it has
+never run on a board.
 
 Touch not working through the wall? TTP223 modules usually sense through 1-3 mm of plastic. If yours does not,
 thin the wall locally or add a 10-47 pF capacitor on the module's sensitivity pads (smaller value = more sensitive).
@@ -255,9 +277,9 @@ Do them in this order; do not go on past a failed check in groups B and C (they 
 | | **Both pets, shells closed** | | | |
 | E1 | Signal touching | Shake both, touching: read 'beacon &lt;id&gt; rssi &lt;n&gt;' | Write the number | No beacon line: shake both within the same 8 s, and check both pets run the same firmware |
 | E2 | Signal at 1 m | Same, 1 m apart | Write the number; must be clearly lower than E1 | Numbers overlap: the pets cannot tell near from far. Repeat 5 times held in the hand and write all readings down. This is the main open risk of the idea |
-| E3 | MEET_RSSI set | Set MEET_RSSI in KedipBrain.h between E1 and E2, re-flash both | Value written down (default -50) | Not a pass or fail |
-| E4 | They meet | Shake both, touching | Hearts on both, friend count +1 on both | Lower MEET_RSSI by 5 (for example -50 to -55), re-flash both, try again |
-| E5 | They do not meet at 1 m | Shake both, 1 m apart, 5 tries | 0 of 5 become friends | Raise MEET_RSSI by 5 (for example -50 to -45), re-flash both, then repeat E4 |
+| E3 | Meet level set | In the serial console of each pet type `meet <n>`, n between E1 and E2 (no re-flash) | Value written down (default -50) | Not a pass or fail |
+| E4 | They meet | Shake both, touching | Hearts on both, friend count +1 on both | Lower the meet level by 5 (type `meet -55` on both), try again |
+| E5 | They do not meet at 1 m | Shake both, 1 m apart, 5 tries | 0 of 5 become friends | Raise the meet level by 5 (type `meet -45` on both), then repeat E4 |
 | E6 | Touch through the wall | Tap the head with the shell closed, 10 taps | 10 of 10 react | Thin the wall at the pad, or add 10 to 47 pF on the module's sensitivity pads (section 7) |
 | | **Build** | | | |
 | F1 | Assembly time | Stopwatch from first solder joint to closed shell, minutes | Write the number (the time plan assumes 40 min) | Not a pass or fail |
@@ -344,6 +366,22 @@ What this does not cover: it draws on the library's memory canvas, not through t
 chip has no floating-point hardware and uses its own software maths library, which no PC run exercises; and the
 glue in `kedip_pet.ino` (pins, radio, sleep, saving) is not part of it. Only a real board tests those.
 
+## Settings console
+
+The `meet`, `pins` and `watch` commands are read by `kedip/firmware/kedip_pet/KedipConsole.h`, a file with no
+hardware calls. A PC test, `kedip/firmware/host_test/console_host.cpp`, runs that same file: every `meet` value
+from -200 to 100 (accepted only from -95 to -20), every set of three pins from -1 to 22 (792 accepted: screen
+pins 0-10, 20 or 21, touch pin 0-5, all different), and for every meet level the real brain's answer at each
+signal strength. Result: 23,449 of 23,449 checks pass (`kedip/firmware/host_test/out/console_test_report.json`).
+With two rules broken on purpose the same test reports 3,073 failures, so it does notice.
+
+How the level is applied: the tested brain file still compares against its built-in -50. The sketch moves each
+reading by the difference between -50 and your level, which gives the same yes or no, and leaves the file that
+the simulator comparison covers unchanged.
+
+Not covered: reading the keys from USB, saving to flash, the restart after `pins`, and `watch`. That code is
+in `kedip_pet.ino`, compiles, and has never run on a board.
+
 ## Compile status
 
 The sketch compiles in both wirings. Checked on 10 Dec 2026 with arduino-cli 1.6.0 (the tool's output is kept in
@@ -354,10 +392,10 @@ The sketch compiles in both wirings. Checked on 10 Dec 2026 with arduino-cli 1.6
 | Board | `esp32:esp32:esp32c3`, USB CDC On Boot enabled |
 | ESP32 core | 3.3.13 |
 | Libraries | Adafruit SSD1306 2.5.18, Adafruit GFX Library 2.0.0, Adafruit BusIO 1.17.4 |
-| Program size | 1,026,299 bytes, 78 % of the 1,310,720-byte default app partition |
-| Global variables | 38,428 bytes, 11 % of RAM |
-| Program size, Mochi wiring | 1,024,085 bytes, 78 % |
-| Global variables, Mochi wiring | 38,148 bytes, 11 % of RAM |
+| Program size | 1,028,759 bytes, 78 % of the 1,310,720-byte default app partition |
+| Global variables | 38,468 bytes, 11 % of RAM |
+| Program size, Mochi wiring | 1,028,065 bytes, 78 % |
+| Global variables, Mochi wiring | 38,188 bytes, 11 % of RAM |
 | Compiler errors | none |
 
 Ready-made binaries from that build:
@@ -367,9 +405,9 @@ Ready-made binaries from that build:
 - `kedip/firmware/build/kedip_pet_mochi_merged_0x0.bin` and `kedip/firmware/build/kedip_pet_mochi_app.bin` - the
   same two files for the Mochi wiring.
 
-The binaries were rebuilt on 10 Dec 2026 after the second wiring was added to the sketch. The default build
-came out at the same size as on 9 Dec (1,026,299 bytes), but its file hash differs from the 9 Dec
-file, so treat these as new, equally untested files.
+The binaries were rebuilt on 10 Dec 2026 after the settings console was added to the sketch, so the four
+files here already answer `?`, `meet`, `pins` and `watch`. The console added 2,460 bytes to the default build
+and 3,980 bytes to the Mochi build. Treat them as new, equally untested files.
 
 What this does and does not prove: the code is valid for this board and fits in flash with room to spare.
 It does **not** prove the pet works. No binary has been flashed to a real board, so the screen, touch, shake,

@@ -11,6 +11,7 @@ Tools for --full (each one optional, set by environment variable or found on the
     KEDIP_CXX          C++ compiler for the host test, e.g. g++ or clang++ (or zig via KEDIP_ZIG)
     KEDIP_GFX          src folder of Adafruit GFX Library 2.0.0
     KEDIP_ARDUINO_CLI  arduino-cli with the esp32 core 3.x and "Adafruit SSD1306" installed
+    simulator page     the Python package playwright, and Chrome, Edge or Playwright's Chromium
     CAD checks         the Python package cadquery-ocp (import OCP)
 """
 import hashlib
@@ -93,6 +94,45 @@ def check_cross_check():
            f"{eyes['frames_firmware']:,} frames, "
            f"{len(eyes['still']) + eyes['animation']['identical_frames']:,} pixel-identical; "
            f"compiler: {report.get('compiler', report.get('zig', 'not recorded'))}")
+
+
+def check_console():
+    name = "settings console rules (meet, pins)"
+    if FULL:
+        if not (os.environ.get("KEDIP_CXX") or os.environ.get("KEDIP_ZIG") or shutil.which("zig")):
+            record(name + " (re-run)", "SKIP", "no compiler: set KEDIP_CXX to g++ or clang++")
+        else:
+            code, output = run([sys.executable, HOST / "run_host_test.py", "console"], cwd=HOST, timeout=900)
+            record(name + " (re-run)", "PASS" if code == 0 else "FAIL",
+                   "rebuilt and run just now" if code == 0 else output[-400:])
+    report_path = HOST / "out" / "console_test_report.json"
+    if not report_path.exists():
+        return record(name, "FAIL", "no report: run python verify.py --full")
+    report = load(report_path)
+    facts["console_checks"] = report["checks"]
+    good = report["pass"] and report["failures"] == 0 and report["checks"] > 0
+    record(name, "PASS" if good else "FAIL",
+           f"{report['checks']:,} checks, {report['failures']} failed; compiler: {report.get('compiler', 'not recorded')}")
+
+
+def check_simulator_page():
+    name = "simulator page in a browser"
+    script = ROOT / "kedip" / "simulator" / "check_page.py"
+    if FULL:
+        code, output = run([sys.executable, script], timeout=900)
+        if code == 2:
+            record(name + " (re-run)", "SKIP", output.strip().splitlines()[-1][-200:] if output.strip() else "no browser tool")
+        else:
+            record(name + " (re-run)", "PASS" if code == 0 else "FAIL", output.strip()[-300:])
+    report_path = ROOT / "kedip" / "simulator" / "out" / "page_report.json"
+    if not report_path.exists():
+        return record(name, "FAIL", "no report: run python kedip/simulator/check_page.py")
+    report = load(report_path)
+    facts["page_checks"] = report["checks"]
+    good = report["pass"] and not report["failed"] and len(report["loads"]) == 10 and len(report["taps"]) == 2
+    record(name, "PASS" if good else "FAIL",
+           f"{report['checks']} checks, {len(report['failed'])} failed, {len(report['loads'])} page loads, "
+           f"browser: {report.get('browser', 'not recorded')}")
 
 
 def check_cad():
@@ -230,8 +270,8 @@ def check_public_tree():
 
 
 if __name__ == "__main__":
-    for step in (check_rules, check_cross_check, check_cad, check_compile, check_flasher, check_documents,
-                 check_front_door, check_public_tree):
+    for step in (check_rules, check_cross_check, check_console, check_simulator_page, check_cad, check_compile,
+                 check_flasher, check_documents, check_front_door, check_public_tree):
         try:
             step()
         except Exception as error:  # one broken step must not hide the others

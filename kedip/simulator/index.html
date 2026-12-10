@@ -89,10 +89,9 @@
     width: 100%;
     min-height: 52px;
   }
-  .status { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 4.4em; }
+  .status { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 3em; }
   .status b { color: var(--text); font-weight: 650; }
-  .status .got { color: var(--good); font-weight: 650; }
-  #hint { margin: 10px 0 0; min-height: 3em; }
+  #hint { margin: 10px 0 0; min-height: 1.5em; }
   .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .row button { flex: 1 1 140px; }
   label { display: block; margin-top: 12px; color: var(--muted); font-size: 13px; }
@@ -108,6 +107,39 @@
   .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
   .note a { color: inherit; }
   #log { margin-top: 8px; font-size: 12px; color: var(--muted); max-height: 130px; overflow: auto; overflow-wrap: anywhere; }
+  .pet { position: relative; }
+  .newface {
+    position: absolute; right: 8px; top: 8px;
+    background: var(--good); color: var(--panel);
+    font-weight: 650; font-size: 13px; padding: 3px 10px; border-radius: 999px;
+    white-space: nowrap; pointer-events: none;
+  }
+  .newface[hidden] { display: none; }
+  .faces { display: flex; gap: 6px; margin-top: 6px; }
+  .face {
+    flex: 1 1 0; min-width: 0; position: relative; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 7px; background: #05070a;
+  }
+  .face canvas { display: block; width: 100%; height: auto; opacity: 0.18; }
+  .face span { position: absolute; right: 4px; bottom: 0; font-size: 11px; font-weight: 650; color: #d5d9e2; }
+  .face.got { border-color: var(--good); }
+  .face.got canvas { opacity: 1; }
+  .face.got span { display: none; }
+  .face.pop { animation: pop 0.9s ease-out; }
+  @keyframes pop { 0% { transform: scale(0.7); } 55% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  button.primary small { display: block; font-size: 12.5px; font-weight: 500; }
+  .want { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--good); border-radius: 10px; }
+  .want[hidden] { display: none; }
+  .want p { margin: 0 0 8px; }
+  .want .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .want a {
+    flex: 1 1 130px; min-height: 44px; display: flex; align-items: center; justify-content: center;
+    text-align: center; text-decoration: none; font-weight: 650; color: var(--text);
+    background: var(--button); border: 1px solid var(--button-line); border-radius: 9px; padding: 6px 10px;
+  }
+  .want a:focus-visible { outline: 3px solid var(--primary-line); outline-offset: 2px; }
+  .want small { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+  @media (prefers-reduced-motion: reduce) { .face.pop { animation: none; } }
   @media (min-width: 900px) {
     .wrap { padding: 22px 24px 36px; }
     h1 { font-size: 24px; }
@@ -135,20 +167,31 @@
   <aside class="card side">
     <button class="primary" id="shakeBoth">Shake both</button>
     <p id="hint" aria-live="polite"></p>
-    <div class="row">
-      <button id="strangerBoth">Both meet a new pet</button>
-      <button id="resetBoth">Start over</button>
+    <div class="want" id="want" hidden>
+      <p>The Mochi-style boards on sale (Rp 96,000-350,000) show a face, alone. This firmware lets two of them meet.</p>
+      <div class="links">
+        <a href="../flash/">Put it on two boards</a>
+        <a href="https://github.com/juw12/pocket-pet/blob/main/kedip/docs/BUILD.md">Build one: parts Rp 160,800</a>
+        <a href="https://github.com/juw12/pocket-pet#how-this-differs">How it compares</a>
+      </div>
+      <small>Simulated only: never run on a real board. Not for sale.</small>
     </div>
     <label>Distance between the two: <b id="distanceText"></b>
       <input type="range" id="distance" min="2" max="300" value="10">
     </label>
-    <ul class="hints" aria-label="More to try">
+    <div class="row">
+      <button id="resetBoth">Start over</button>
+    </div>
+    <details>
+    <summary>More to try</summary>
+    <ul class="hints">
       <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.5"/><circle cx="9" cy="9" r="6.5"/></svg><span>Tap a pet's head to pat it. Hold shows its friend count.</span></li>
       <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="1.8"/><path d="M4.8 4.8a6 6 0 0 0 0 8.4M13.2 4.8a6 6 0 0 1 0 8.4M3 15L15 3"/></svg><span>Shake one alone: it calls, nobody answers, it looks sad.</span></li>
       <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14M5 6L2 9l3 3M13 6l3 3-3 3"/></svg><span>Slide to 150 cm and shake both: too far, no meeting.</span></li>
       <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14 11.2A6.2 6.2 0 1 1 6.8 4a4.8 4.8 0 0 0 7.2 7.2z"/></svg><span>Leave them alone: sleepy at 20 s, asleep at about 46 s.</span></li>
       <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="2.5" width="6" height="13" rx="1.5"/><path d="M2.8 6.5v5M15.2 6.5v5"/></svg><span>On a phone, shake the phone itself. Keyboard: space.</span></li>
     </ul>
+    </details>
     <details>
       <summary>Event log</summary>
       <div id="log"></div>
@@ -165,7 +208,9 @@
 <script>
 (function () {
   'use strict';
-  const { Mood, MOOD_NAMES, K, Brain, Gfx, Eyes, makeRandom, SCREEN_W, SCREEN_H } = window.Kedip;
+  const { Mood, MOOD_NAMES, K, MILESTONES, Brain, Gfx, Eyes, makeRandom, SCREEN_W, SCREEN_H } = window.Kedip;
+  // The faces a pet learns, straight from the rule table: wink at 1 friend, star at 3, cat at 5.
+  const FACES = MILESTONES.map((entry) => ({ at: entry[0], mood: entry[1], name: MOOD_NAMES[entry[1]].toLowerCase() }));
   const MM = 8;            // canvas pixels per millimetre
   const BODY_W = 45.6;     // from kedip/cad/build_pet.py
   const BODY_H = 37.6;
@@ -174,6 +219,31 @@
   const random = makeRandom(Date.now());
   const logBox = document.getElementById('log');
   const hint = document.getElementById('hint');
+  const primary = document.getElementById('shakeBoth');
+  const want = document.getElementById('want');
+
+  // A still picture of one face, drawn by the same eye engine as the pet's screen.
+  function faceCanvas(mood) {
+    const eyes = new Eyes();
+    const gfx = new Gfx();
+    eyes.setMood(mood);
+    for (let step = 0; step < 30; step++) eyes.update(step * 33, () => 0.5);
+    eyes.draw(gfx, 990, 0);
+    const canvas = document.createElement('canvas');
+    canvas.width = SCREEN_W;
+    canvas.height = SCREEN_H;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(SCREEN_W, SCREEN_H);
+    for (let i = 0; i < gfx.buffer.length; i++) {
+      const on = gfx.buffer[i];
+      img.data[i * 4] = on ? 120 : 3;
+      img.data[i * 4 + 1] = on ? 232 : 5;
+      img.data[i * 4 + 2] = on ? 255 : 8;
+      img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
 
   // ---- theme: follows the device, the button overrides it for this visit
   const root = document.documentElement;
@@ -205,7 +275,8 @@
       '<button data-act="pat">Pat</button>' +
       '<button data-act="hold">Hold</button>' +
       '<button data-act="shake">Shake</button>' +
-      '</div><div class="status"></div>';
+      '</div><div class="status"></div>' +
+      '<div class="faces" role="img"></div><div class="newface" hidden></div>';
     const pet = {
       name: name,
       id: id,
@@ -217,6 +288,12 @@
       body: host.querySelector('canvas.body'),
       zoom: host.querySelector('canvas.zoom'),
       status: host.querySelector('.status'),
+      faces: host.querySelector('.faces'),
+      newface: host.querySelector('.newface'),
+      badges: [],
+      lastFriends: 0,
+      lastFaces: '',
+      toastUntil: 0,
       shell: shell,
       shellDark: shellDark,
       screen: document.createElement('canvas'),
@@ -225,6 +302,16 @@
     pet.screen.width = SCREEN_W;
     pet.screen.height = SCREEN_H;
     pet.brain.begin(performance.now(), false);
+    FACES.forEach((face) => {
+      const badge = document.createElement('div');
+      badge.className = 'face';
+      badge.appendChild(faceCanvas(face.mood));
+      const need = document.createElement('span');
+      need.textContent = face.at;
+      badge.appendChild(need);
+      pet.faces.appendChild(badge);
+      pet.badges.push(badge);
+    });
     host.querySelector('.buttons').addEventListener('click', (event) => {
       const act = event.target.getAttribute('data-act');
       if (act) doAction(pet, act);
@@ -285,8 +372,26 @@
     lastShakeAt = performance.now();
     pets.forEach((pet) => doAction(pet, 'shake'));
   }
-  document.getElementById('shakeBoth').addEventListener('click', shakeBoth);
-  document.getElementById('strangerBoth').addEventListener('click', () => pets.forEach((pet) => doAction(pet, 'stranger')));
+  function knowEachOther() {
+    return pets[0].brain.friends.indexOf(pets[1].id) !== -1 && pets[1].brain.friends.indexOf(pets[0].id) !== -1;
+  }
+  function mostFriends() {
+    return Math.max(pets[0].brain.friendCount, pets[1].brain.friendCount);
+  }
+  // The big button always does the next thing: first the two meet, then each tap brings a new pet
+  // until the last face is unlocked.
+  function nextFace() {
+    return knowEachOther() ? FACES.find((face) => face.at > mostFriends()) : undefined;
+  }
+  function primaryAction() {
+    if (nextFace()) {
+      lastShakeAt = performance.now();
+      pets.forEach((pet) => doAction(pet, 'stranger'));
+    } else {
+      shakeBoth();
+    }
+  }
+  primary.addEventListener('click', primaryAction);
   document.getElementById('resetBoth').addEventListener('click', () => {
     const now = performance.now();
     pets.forEach((pet) => {
@@ -295,12 +400,13 @@
       pet.asleep = false;
       pet.strangers = 0;
     });
+    want.hidden = true;
     log('both pets forgot their friends');
   });
   document.addEventListener('keydown', (event) => {
     if (event.code === 'Space' && event.target.tagName !== 'BUTTON' && event.target.tagName !== 'SUMMARY') {
       event.preventDefault();
-      shakeBoth();
+      primaryAction();
     }
   });
 
@@ -309,26 +415,26 @@
     const a = event.accelerationIncludingGravity;
     if (!a || a.x === null) return;
     const size = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
-    if (Math.abs(size - 9.8) > 12 && performance.now() - lastShakeAt > 1500) shakeBoth();
+    if (Math.abs(size - 9.8) > 12 && performance.now() - lastShakeAt > 1500) primaryAction();
   });
 
   function hintText() {
-    const friends = Math.max(pets[0].brain.friendCount, pets[1].brain.friendCount);
-    const knowEachOther = pets[0].brain.friends.indexOf(pets[1].id) !== -1 && pets[1].brain.friends.indexOf(pets[0].id) !== -1;
-    if (pets.every((pet) => pet.asleep)) return 'Both are asleep to save the battery. Tap Shake both: a shake wakes them and they call straight away.';
-    if (!knowEachOther && pets.some((pet) => !pet.asleep && pet.brain.calling)) {
+    const friends = mostFriends();
+    const known = knowEachOther();
+    if (pets.every((pet) => pet.asleep)) return 'Asleep to save the battery. A shake wakes them.';
+    if (!known && pets.some((pet) => !pet.asleep && pet.brain.calling)) {
       return closeEnough()
-        ? 'Calling by radio for 8 seconds. If the other one calls back from close by, they meet.'
-        : 'Calling, but they are ' + distanceInput.value + ' cm apart. Too far: nobody will answer.';
+        ? 'Calling each other by radio.'
+        : 'Calling, but ' + distanceInput.value + ' cm is too far.';
     }
-    if (!knowEachOther) {
+    if (!known) {
       return closeEnough()
-        ? 'Tap Shake both. Each pet calls out by radio and looks for the other one.'
-        : 'They are ' + distanceInput.value + ' cm apart, too far to meet. Slide them closer, then shake both.';
+        ? 'One tap: they find each other by radio.'
+        : distanceInput.value + ' cm apart is too far. Slide them closer.';
     }
-    if (friends < 3) return 'Friends. Each pet saved the other and learned to wink. 3 friends unlock star eyes: tap "Both meet a new pet".';
-    if (friends < 5) return 'Star eyes unlocked. 5 friends unlock cat eyes.';
-    return 'All three unlocked: wink, star and cat. Leave them alone and they play the new faces by themselves.';
+    if (friends < 3) return 'Friends. Both learned to wink.';
+    if (friends < 5) return 'Star eyes unlocked.';
+    return 'All faces unlocked: wink, star and cat.';
   }
 
   function roundedRect(ctx, x, y, w, h, r) {
@@ -402,16 +508,43 @@
     pet.zoom.getContext('2d').drawImage(pet.screen, 0, 0);
   }
 
-  function unlockLine(pet) {
+  // Badges under each pet light up as faces are unlocked; a new one also gets a label for a few seconds.
+  function showFaces(pet, now) {
+    const count = pet.brain.friendCount;
+    if (count > pet.lastFriends) {
+      const index = FACES.findIndex((face) => face.at === count);
+      if (index !== -1) {
+        pet.newface.textContent = 'New: ' + FACES[index].name;
+        pet.newface.hidden = false;
+        pet.toastUntil = now + 8500; // hearts 3.5 s, friend count 2 s, then the new face for 3 s
+        pet.badges[index].classList.remove('pop');
+        void pet.badges[index].offsetWidth;
+        pet.badges[index].classList.add('pop');
+      }
+    }
+    if (count < pet.lastFriends || (!pet.newface.hidden && now >= pet.toastUntil)) pet.newface.hidden = true;
+    pet.lastFriends = count;
     const have = pet.brain.unlockedMoods();
-    return [[Mood.WINK, 'wink', 1], [Mood.STAR, 'star', 3], [Mood.CAT, 'cat', 5]].map((entry) =>
-      have.indexOf(entry[0]) !== -1
-        ? '<span class="got">' + entry[1] + ' &#10003;</span>'
-        : entry[1] + ' at ' + entry[2]).join(' &middot; ');
+    const key = have.join(',');
+    if (key !== pet.lastFaces) {
+      pet.lastFaces = key;
+      const names = [];
+      FACES.forEach((face, index) => {
+        const got = have.indexOf(face.mood) !== -1;
+        pet.badges[index].classList.toggle('got', got);
+        names.push(face.name + (got ? ' unlocked' : ' at ' + face.at + ' friends'));
+      });
+      pet.faces.setAttribute('aria-label', 'Faces: ' + names.join(', '));
+    }
   }
 
   let lastBeaconAt = 0;
   let lastHint = '';
+  let lastLabel = 'Shake both';
+  function faceGoal(pet) {
+    const next = FACES.find((face) => face.at > pet.brain.friendCount);
+    return next ? 'next face at ' + next.at : 'all faces';
+  }
   function frame() {
     const now = performance.now();
     if (now - lastBeaconAt >= K.BEACON_MS) {
@@ -447,12 +580,22 @@
       const html = (pet.asleep
         ? '<b>asleep</b>, tap to wake'
         : '<b>' + MOOD_NAMES[pet.brain.mood].toLowerCase() + '</b>' + (pet.brain.calling ? ' &middot; calling' : '')) +
-        '<br>friends <b>' + pet.brain.friendCount + '</b><br>' + unlockLine(pet);
+        '<br>friends <b>' + pet.brain.friendCount + '</b> &middot; ' + faceGoal(pet);
       if (pet.lastHtml !== html) {
         pet.lastHtml = html;
         pet.status.innerHTML = html;
       }
+      showFaces(pet, now);
     });
+    const upcoming = nextFace();
+    const label = upcoming
+      ? 'Meet a new pet<small>' + (upcoming.at - mostFriends()) + ' more for ' + upcoming.name + ' eyes</small>'
+      : 'Shake both';
+    if (label !== lastLabel) {
+      lastLabel = label;
+      primary.innerHTML = label;
+    }
+    if (want.hidden && knowEachOther()) want.hidden = false;
     const text = hintText();
     if (text !== lastHint) {
       lastHint = text;

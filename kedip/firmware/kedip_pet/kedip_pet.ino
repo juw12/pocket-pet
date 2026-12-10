@@ -14,8 +14,13 @@
 //   OLED SDA -> GPIO20, SCL -> GPIO21, touch pad OUT -> GPIO1, no shake switch, no motor.
 //   A double tap replaces the shake, and the pet calls for friends once when it is plugged in.
 //
-// Behaviour lives in KedipBrain.h, drawing in KedipEyes.h. This file is only the hardware glue:
-// inputs, display, radio, friend storage and deep sleep.
+// Behaviour lives in KedipBrain.h, drawing in KedipEyes.h, the serial settings commands in KedipConsole.h.
+// This file is only the hardware glue: inputs, display, radio, friend storage and deep sleep.
+//
+// Settings you can change over USB with no rebuild (type ? in a serial console at 115200 baud):
+//   meet -55        how strong another pet's call must be to count as touching
+//   pins 20 21 1    Mochi build only: screen SDA, screen SCL, touch pin
+//   watch           Mochi build only: shows which pin the touch pad is on
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -28,6 +33,7 @@
 #include <Adafruit_SSD1306.h>
 
 #include "KedipBrain.h"
+#include "KedipConsole.h"
 #include "KedipEyes.h"
 
 // ---------------------------------------------------------------- settings you may change
@@ -36,9 +42,12 @@
 #endif
 
 #if KEDIP_BOARD_MOCHI
-const uint8_t PIN_SDA = 20;    // tried the other way round too, some boards swap SDA and SCL
-const uint8_t PIN_SCL = 21;
-const uint8_t PIN_TOUCH = 1;   // must be GPIO0-5 to wake the C3 from deep sleep
+const uint8_t DEFAULT_SDA = 20;    // tried the other way round too, some boards swap SDA and SCL
+const uint8_t DEFAULT_SCL = 21;
+const uint8_t DEFAULT_TOUCH = 1;   // must be GPIO0-5 to wake the C3 from deep sleep
+uint8_t PIN_SDA = DEFAULT_SDA;     // these three are replaced by the "pins" command (kept in flash)
+uint8_t PIN_SCL = DEFAULT_SCL;
+uint8_t PIN_TOUCH = DEFAULT_TOUCH;
 const uint8_t PIN_SHAKE = 4;   // not fitted
 const uint8_t PIN_HAPTIC = 10; // not fitted, never driven
 const bool HAS_SHAKE = false;
@@ -57,7 +66,7 @@ const bool HAS_HAPTIC = true;        // false if you left the motor out
 const bool FLIP_DISPLAY = false;     // true if the eyes come out upside down in your shell
 const uint8_t OLED_ADDRESS = 0x3C;   // most 0.96" modules; a few are 0x3D
 const uint8_t OLED_CONTRAST = 0x60;  // 0x00-0xFF; lower saves battery
-const bool DEBUG_SERIAL = true;      // prints RSSI of every beacon: use it to calibrate MEET_RSSI
+const bool DEBUG_SERIAL = true;      // prints RSSI of every beacon and takes the settings commands
 
 const uint8_t ESPNOW_CHANNEL = 1;
 const uint8_t SHAKE_PULSES = 4;         // switch closures inside SHAKE_WINDOW_MS that count as a shake
@@ -100,6 +109,10 @@ uint32_t touchStart = 0;
 uint32_t shakeWindowStart = 0;
 uint32_t shakeQuietUntil = 0;
 uint32_t nextBeaconAt = 0;
+int8_t meetRssi = kedip::MEET_RSSI;  // replaced by the "meet" command (kept in flash)
+bool displayReady = false;
+char consoleLine[32];
+uint8_t consoleLength = 0;
 uint8_t hapticQueue = 0;
 uint32_t hapticEdgeAt = 0;
 bool hapticHigh = false;
@@ -108,9 +121,24 @@ uint32_t lastTapAt = 0;
 bool tapPending = false;
 #endif
 
-// ---------------------------------------------------------------- friend book (flash)
-void loadFriends() {
+// ---------------------------------------------------------------- settings and friend book (flash)
+void loadSettings() {
   store.begin("kedip", false);
+  const int storedMeet = store.getChar("meet", kedip::MEET_RSSI);
+  if (storedMeet >= kedip::MEET_MIN && storedMeet <= kedip::MEET_MAX) meetRssi = (int8_t)storedMeet;
+#if KEDIP_BOARD_MOCHI
+  const int sda = store.getUChar("sda", DEFAULT_SDA);
+  const int scl = store.getUChar("scl", DEFAULT_SCL);
+  const int touch = store.getUChar("touch", DEFAULT_TOUCH);
+  if (kedip::pinsAreValid(sda, scl, touch)) {
+    PIN_SDA = (uint8_t)sda;
+    PIN_SCL = (uint8_t)scl;
+    PIN_TOUCH = (uint8_t)touch;
+  }
+#endif
+}
+
+void loadFriends() {
   const size_t bytes = store.getBytesLength("friends");
   if (bytes >= sizeof(uint32_t) && bytes <= sizeof(brain.friends)) {
     store.getBytes("friends", brain.friends, bytes);
@@ -196,6 +224,7 @@ void IRAM_ATTR onShakePulse() {
 
 // ---------------------------------------------------------------- setup
 void setup() {
+  loadSettings();  // first: the pins may come from flash
   if (HAS_HAPTIC) {
     pinMode(PIN_HAPTIC, OUTPUT);
     digitalWrite(PIN_HAPTIC, LOW);
@@ -227,13 +256,23 @@ void setup() {
   }
 #endif
   if (!displayFound) {
-    // No display found: blink the on-board LED (GPIO8, active low) so the fault is visible.
+    // No display found: blink the on-board LED (GPIO8, active low) so the fault is visible,
+    // say so on USB, and keep taking commands so the pins can be changed without a rebuild.
     pinMode(8, OUTPUT);
+    uint32_t lastNote = 0;
     for (;;) {
       digitalWrite(8, !digitalRead(8));
+      const uint32_t now = millis();
+      if (DEBUG_SERIAL && now - lastNote >= 3000) {
+        lastNote = now;
+        Serial.printf("no screen answered on SDA %u / SCL %u (address 0x%02X). Type ? for the settings.\n",
+                      PIN_SDA, PIN_SCL, OLED_ADDRESS);
+      }
+      readSerial(now);
       delay(150);
     }
   }
+  displayReady = true;
   display.setRotation(FLIP_DISPLAY ? 2 : 0);
   display.ssd1306_command(SSD1306_SETCONTRAST);
   display.ssd1306_command(OLED_CONTRAST);
@@ -252,11 +291,15 @@ void setup() {
 #if KEDIP_BOARD_MOCHI
   // No shake switch: call once when plugged in, so two boards on one desk can meet with no input at all.
   if (cause != ESP_SLEEP_WAKEUP_GPIO) brain.shake(now);
-  if (DEBUG_SERIAL) Serial.println("board: Mochi wiring (OLED 20/21, touch 1); double tap = call for friends");
+  if (DEBUG_SERIAL) {
+    Serial.printf("board: Mochi wiring (screen SDA %u SCL %u, touch %u); double tap = call for friends\n",
+                  PIN_SDA, PIN_SCL, PIN_TOUCH);
+  }
 #endif
   if (DEBUG_SERIAL) {
-    Serial.printf("Kedip %08lX  friends=%u  peek=%d\n", (unsigned long)brain.selfId, brain.friendCount, startedAsPeek);
-    Serial.println("keys: r = forget all friends, + = add a fake friend (test unlocks), s = sleep now");
+    Serial.printf("Kedip %08lX  friends=%u  peek=%d  meet at %d dBm\n", (unsigned long)brain.selfId, brain.friendCount,
+                  startedAsPeek, meetRssi);
+    Serial.println("keys: r = forget all friends, + = add a fake friend (test unlocks), s = sleep now, ? = settings");
   }
 }
 
@@ -313,10 +356,100 @@ void readShake(uint32_t now) {
   }
 }
 
-void readSerial(uint32_t now) {
-  if (!DEBUG_SERIAL || !Serial.available()) return;
-  const int key = Serial.read();
-  if (key == 'r') {
+void printSettings() {
+  Serial.printf("meet at %d dBm (built in: %d)\n", meetRssi, kedip::MEET_RSSI);
+#if KEDIP_BOARD_MOCHI
+  Serial.printf("pins: screen SDA %u, SCL %u, touch %u (built in: %u, %u, %u)\n", PIN_SDA, PIN_SCL, PIN_TOUCH,
+                DEFAULT_SDA, DEFAULT_SCL, DEFAULT_TOUCH);
+#endif
+  Serial.println("commands, each followed by Enter:");
+  Serial.println("  meet -55       how strong a call must be to count as touching, -95 to -20; kept after power off");
+#if KEDIP_BOARD_MOCHI
+  Serial.println("  pins 20 21 1   screen SDA, screen SCL, touch pin; kept, then the board restarts");
+  Serial.println("  pins default   back to the built-in pins");
+  Serial.println("  watch          for 15 s, print which of GPIO0-5 changes when you touch the pad");
+#endif
+  Serial.println("keys, no Enter needed: r = forget all friends, + = add a fake friend, s = sleep now");
+}
+
+#if KEDIP_BOARD_MOCHI
+// Finds the touch pad's pin on a board whose wiring is unknown: prints every change on GPIO0-5 for 15 s.
+void watchPins() {
+  bool last[6] = {false, false, false, false, false, false};
+  for (uint8_t pin = 0; pin <= 5; pin++) {
+    if (pin == PIN_SDA || pin == PIN_SCL) continue;
+    pinMode(pin, INPUT_PULLDOWN);
+    last[pin] = digitalRead(pin) == HIGH;
+  }
+  Serial.println("watch: touch the pad a few times in the next 15 s");
+  const uint32_t start = millis();
+  while (millis() - start < 15000) {
+    for (uint8_t pin = 0; pin <= 5; pin++) {
+      if (pin == PIN_SDA || pin == PIN_SCL) continue;
+      const bool high = digitalRead(pin) == HIGH;
+      if (high != last[pin]) {
+        last[pin] = high;
+        Serial.printf("  GPIO%u went %s\n", pin, high ? "HIGH" : "low");
+      }
+    }
+    delay(10);
+  }
+  Serial.printf("watch done. If one pin followed your finger, type: pins %u %u <that pin>\n", PIN_SDA, PIN_SCL);
+}
+
+void restartWithPins() {
+  Serial.println("kept; restarting");
+  Serial.flush();
+  delay(200);
+  ESP.restart();
+}
+#endif
+
+void runConsoleLine(const char *line) {
+  const kedip::ConsoleResult result = kedip::parseConsole(line);
+  switch (result.command) {
+    case kedip::CMD_NONE:
+      break;
+    case kedip::CMD_HELP:
+      printSettings();
+      break;
+    case kedip::CMD_MEET:
+      meetRssi = (int8_t)result.values[0];
+      store.putChar("meet", meetRssi);
+      Serial.printf("meet at %d dBm, kept\n", meetRssi);
+      break;
+    case kedip::CMD_BAD:
+      Serial.println(result.error);
+      break;
+#if KEDIP_BOARD_MOCHI
+    case kedip::CMD_PINS:
+      store.putUChar("sda", (uint8_t)result.values[0]);
+      store.putUChar("scl", (uint8_t)result.values[1]);
+      store.putUChar("touch", (uint8_t)result.values[2]);
+      restartWithPins();
+      break;
+    case kedip::CMD_PINS_DEFAULT:
+      store.remove("sda");
+      store.remove("scl");
+      store.remove("touch");
+      restartWithPins();
+      break;
+    case kedip::CMD_WATCH:
+      watchPins();
+      break;
+#else
+    default:
+      Serial.println("pins and watch are in the Mochi build only; this build's pins follow the wiring in BUILD.md");
+      break;
+#endif
+  }
+}
+
+// One-key actions, taken at once when they are the first character of a line.
+bool runKey(int key, uint32_t now) {
+  if (key == '?') {
+    printSettings();
+  } else if (key == 'r') {
     brain.friendCount = 0;
     saveFriends();
     Serial.println("friends cleared");
@@ -328,7 +461,26 @@ void readSerial(uint32_t now) {
     brain.beacon(fakeId, kedip::FLAG_CALLING, -30, now + 1);
     Serial.printf("fake friend added, friends=%u\n", brain.friendCount);
   } else if (key == 's') {
-    powerDown(true, true);
+    powerDown(true, displayReady);
+  } else {
+    return false;
+  }
+  return true;
+}
+
+void readSerial(uint32_t now) {
+  if (!DEBUG_SERIAL) return;
+  while (Serial.available()) {
+    const int key = Serial.read();
+    if (key == '\n' || key == '\r') {
+      consoleLine[consoleLength] = 0;
+      consoleLength = 0;
+      runConsoleLine(consoleLine);
+    } else if (consoleLength == 0 && runKey(key, now)) {
+      // done
+    } else if (consoleLength < sizeof(consoleLine) - 1) {
+      consoleLine[consoleLength++] = (char)key;
+    }
   }
 }
 
@@ -375,8 +527,11 @@ void loop() {
 
   ReceivedBeacon received;
   while (xQueueReceive(beaconQueue, &received, 0) == pdTRUE) {
-    if (DEBUG_SERIAL) Serial.printf("beacon %08lX rssi %d\n", (unsigned long)received.id, received.rssi);
-    brain.beacon(received.id, received.flags, received.rssi, now);
+    if (DEBUG_SERIAL) {
+      Serial.printf("beacon %08lX rssi %d (%s, meet at %d)\n", (unsigned long)received.id, received.rssi,
+                    received.rssi >= meetRssi ? "close enough" : "too far", meetRssi);
+    }
+    brain.beacon(received.id, received.flags, kedip::shiftedRssi(received.rssi, meetRssi, kedip::MEET_RSSI), now);
   }
 
   brain.tick(now, esp_random());

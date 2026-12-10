@@ -9,41 +9,41 @@
     "Adafruit BusIO": "1.17.4"
   },
   "arduino_cli_output": [
-    "Sketch uses 1026299 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
-    "Global variables use 38428 bytes (11%) of dynamic memory, leaving 289252 bytes for local variables. Maximum is 327680 bytes."
+    "Sketch uses 1028759 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
+    "Global variables use 38468 bytes (11%) of dynamic memory, leaving 289212 bytes for local variables. Maximum is 327680 bytes."
   ],
-  "program_bytes": 1026299,
+  "program_bytes": 1028759,
   "program_percent": 78,
   "partition_bytes": 1310720,
-  "global_bytes": 38428,
+  "global_bytes": 38468,
   "run_on_hardware": false,
   "mochi": {
     "build_flag": "-DKEDIP_BOARD_MOCHI=1",
     "arduino_cli_output": [
-      "Sketch uses 1024085 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
-      "Global variables use 38148 bytes (11%) of dynamic memory, leaving 289532 bytes for local variables. Maximum is 327680 bytes."
+      "Sketch uses 1028065 bytes (78%) of program storage space. Maximum is 1310720 bytes.",
+      "Global variables use 38188 bytes (11%) of dynamic memory, leaving 289492 bytes for local variables. Maximum is 327680 bytes."
     ],
-    "program_bytes": 1024085,
+    "program_bytes": 1028065,
     "program_percent": 78,
-    "global_bytes": 38148,
+    "global_bytes": 38188,
     "run_on_hardware": false
   },
   "binaries": {
     "kedip_pet_app.bin": {
-      "bytes": 1026464,
-      "sha256": "d293a5fd084034538535f9b278313c1afff974c3aedc120480830eceef72084f"
+      "bytes": 1028928,
+      "sha256": "a0b40768fb2a29ebf808fea1463708cec41232b03b5f74ea48059ff1139ab1b7"
     },
     "kedip_pet_merged_0x0.bin": {
       "bytes": 4194304,
-      "sha256": "f84d24a076e54a9944ab2ef7247241fdec08af3936d363d8442943c88d1513e5"
+      "sha256": "1ce039122461cb17353e09b3151f64101b648a6798a0fe5148b9caae49815748"
     },
     "kedip_pet_mochi_app.bin": {
-      "bytes": 1024256,
-      "sha256": "fe1730faa296428797b7eec5c43ad58f28e86aa8e52a4b28b57674747c4934b3"
+      "bytes": 1028240,
+      "sha256": "ea9304c5e99cac3e224e4595c2a81588f75174f77da8790158651ae12d5fce60"
     },
     "kedip_pet_mochi_merged_0x0.bin": {
       "bytes": 4194304,
-      "sha256": "6914e01749127f9801e1fb39b727bdabacf9e76019e7a045eca55b6394ba3a29"
+      "sha256": "cc1bbc01bd49a83786b7dfbcb4e62fb10b609b88101567aa13992946b9a62f66"
     }
   }
 }

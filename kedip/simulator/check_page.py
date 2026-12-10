@@ -1,0 +1,202 @@
+"""Opens the simulator in a real browser and checks what the README says about it.
+
+    python kedip/simulator/check_page.py            writes kedip/simulator/out/page_report.json
+    python kedip/simulator/check_page.py shots/     also saves screenshots into that folder
+
+Needs the Python package "playwright" and Chrome, Edge or Playwright's own Chromium.
+Exit code 0 = every check passed, 1 = a check failed, 2 = could not run (no browser tool): never a pass.
+
+Checked at 320, 390, 768, 1024 and 1440 px wide, in the light and the dark theme (10 page loads):
+  no sideways scroll, no script error, both pet screens lit within 3 s, theme background right,
+  text contrast at least 4.5 to 1.
+Checked at 390 px light and 1440 px dark, tapping only the big button:
+  tap 1: both pets have 1 friend within 6 s, the wink badge lights and a "New: wink" label shows
+  taps 2-3: 3 friends, star badge.  taps 4-5: 5 friends, cat badge.  The button then reads "Shake both" again.
+  the "build your own" box is hidden before the first meeting and shown after it, with three links
+  at least 44 px tall; "Start over" clears friends, badges and the box.
+"""
+import datetime
+import json
+import os
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+PAGE = (HERE / "index.html").as_uri()
+OUT = HERE / "out"
+WIDTHS = [320, 390, 768, 1024, 1440]
+TAP_RUNS = [("light", 390), ("dark", 1440)]
+
+STATE = """
+() => {
+  const lum = (rgb) => {
+    const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const parse = (s) => { const m = s.match(/[\\d.]+/g).map(Number); return { rgb: m.slice(0, 3), a: m.length > 3 ? m[3] : 1 }; };
+  const backgroundOf = (el) => {
+    for (let node = el; node; node = node.parentElement) {
+      const bg = parse(getComputedStyle(node).backgroundColor);
+      if (bg.a > 0.9) return bg.rgb;
+    }
+    return [255, 255, 255];
+  };
+  const contrast = (el) => {
+    const a = lum(parse(getComputedStyle(el).color).rgb), b = lum(backgroundOf(el));
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  const lit = [...document.querySelectorAll('canvas.zoom')].map((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let count = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 300) count++;
+    return count;
+  });
+  const pets = [...document.querySelectorAll('.pet')].map((pet) => {
+    const label = pet.querySelector('.newface');
+    return {
+      friends: Number((pet.querySelector('.status').textContent.match(/friends\\s*(\\d+)/) || [0, -1])[1]),
+      label: label && !label.hidden ? label.textContent : '',
+      badges: [...pet.querySelectorAll('.face')].map((face) => face.classList.contains('got')),
+    };
+  });
+  const want = document.getElementById('want');
+  const button = document.getElementById('shakeBoth');
+  return {
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    lit, pets,
+    pageLuminance: lum(backgroundOf(document.body)),
+    bodyContrast: contrast(document.body),
+    mutedContrast: contrast(document.querySelector('.status') || document.body),
+    wantVisible: !!want && !want.hidden,
+    wantLinkHeights: want ? [...want.querySelectorAll('a')].map((a) => a.getBoundingClientRect().height) : [],
+    buttonText: button.textContent.replace(/\\s+/g, ' ').trim(),
+    buttonHeight: button.getBoundingClientRect().height,
+  };
+}
+"""
+
+
+def open_browser(playwright):
+    for channel in ("chrome", "msedge", None):
+        try:
+            if channel:
+                return playwright.chromium.launch(channel=channel, headless=True), channel
+            return playwright.chromium.launch(headless=True), "chromium"
+        except Exception:
+            continue
+    return None, None
+
+
+def wait_for(page, test, seconds):
+    """Polls every 100 ms. Returns the seconds waited when test(state) became true, or None."""
+    for step in range(int(seconds * 10)):
+        page.wait_for_timeout(100)
+        if test(page.evaluate(STATE)):
+            return round((step + 1) * 0.1, 1)
+    return None
+
+
+def main():
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        os.environ.pop(name, None)  # the page is a local file; a proxy setting only gets in the way
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("cannot run: the Python package 'playwright' is not installed")
+        return 2
+    shots = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    if shots:
+        shots.mkdir(parents=True, exist_ok=True)
+    report = {"date": datetime.date.today().isoformat(), "loads": [], "taps": []}
+    with sync_playwright() as playwright:
+        browser, channel = open_browser(playwright)
+        if browser is None:
+            print("cannot run: no Chrome, Edge or Playwright Chromium found")
+            return 2
+        report["browser"] = f"{channel} {browser.version}"
+        for scheme in ("dark", "light"):
+            for width in WIDTHS:
+                phone = width < 700
+                context = browser.new_context(viewport={"width": width, "height": 844 if phone else 900},
+                                              color_scheme=scheme, device_scale_factor=2 if phone else 1)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+                page.goto(PAGE)
+                lit_after = wait_for(page, lambda s: len(s["lit"]) >= 2 and all(count > 0 for count in s["lit"]), 3)
+                state = page.evaluate(STATE)
+                load = {
+                    "theme": scheme, "width": width, "screens_lit_after_s": lit_after,
+                    "checks": {
+                        "no sideways scroll": state["scrollWidth"] <= state["innerWidth"],
+                        "both screens lit within 3 s": lit_after is not None,
+                        "theme background": state["pageLuminance"] < 0.2 if scheme == "dark" else state["pageLuminance"] > 0.5,
+                        "text contrast at least 4.5": min(state["bodyContrast"], state["mutedContrast"]) >= 4.5,
+                    },
+                }
+                if (scheme, width) in TAP_RUNS:
+                    tap = {"theme": scheme, "width": width, "button_texts": [], "checks": {}}
+                    tap["checks"]["box hidden before the first meeting"] = not state["wantVisible"]
+                    tap["checks"]["big button at least 48 px tall"] = state["buttonHeight"] >= 48
+                    scroll_ok = True
+                    targets = {1: [True, False, False], 3: [True, True, False], 5: [True, True, True]}
+                    names = {1: "wink", 3: "star", 5: "cat"}
+                    for number in range(1, 6):
+                        page.click("#shakeBoth")
+                        waited = wait_for(page, lambda s: all(pet["friends"] == number for pet in s["pets"]), 6)
+                        if number == 1:
+                            tap["met_after_s"] = waited
+                            tap["checks"]["one tap: both have 1 friend within 6 s"] = waited is not None
+                        if number in targets:
+                            shown = wait_for(page, lambda s: all(pet["badges"] == targets[number] and names[number] in pet["label"]
+                                                                 for pet in s["pets"]), 4)
+                            tap["checks"][f"{number} friends: {names[number]} badge lit and label shown"] = (
+                                waited is not None and shown is not None)
+                            if shots:
+                                page.screenshot(path=str(shots / f"{scheme}_{width}_tap{number}.png"))
+                        after = page.evaluate(STATE)
+                        if number == 1:
+                            tap["checks"]["box shown after the first meeting"] = after["wantVisible"]
+                            tap["checks"]["three links, each at least 44 px tall"] = (
+                                len(after["wantLinkHeights"]) == 3 and min(after["wantLinkHeights"]) >= 44)
+                        tap["button_texts"].append(after["buttonText"])
+                        scroll_ok = scroll_ok and after["scrollWidth"] <= after["innerWidth"]
+                        # wait for the hearts, the count and the new face to finish before the next tap
+                        page.wait_for_timeout(9000 if number in targets else 6000)
+                    tap["checks"]["button reads Shake both again after 5 friends"] = tap["button_texts"][-1] == "Shake both"
+                    tap["checks"]["no sideways scroll at any stage"] = scroll_ok
+                    page.click("#resetBoth")
+                    page.wait_for_timeout(400)
+                    cleared = page.evaluate(STATE)
+                    tap["checks"]["start over clears friends, badges and the box"] = (
+                        all(pet["friends"] == 0 and not any(pet["badges"]) for pet in cleared["pets"])
+                        and not cleared["wantVisible"])
+                    tap["checks"]["no script error"] = not errors
+                    report["taps"].append(tap)
+                load["checks"]["no script error"] = not errors
+                load["errors"] = errors[:5]
+                report["loads"].append(load)
+                context.close()
+        browser.close()
+
+    failed = [f'{entry["theme"]} {entry["width"]}: {name}'
+              for entry in report["loads"] + report["taps"] for name, good in entry["checks"].items() if not good]
+    report["checks"] = sum(len(entry["checks"]) for entry in report["loads"] + report["taps"])
+    report["failed"] = failed
+    report["pass"] = not failed
+    OUT.mkdir(exist_ok=True)
+    (OUT / "page_report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    slowest = max((tap.get("met_after_s") or 99) for tap in report["taps"])
+    print(f'{report["checks"]} checks, {len(failed)} failed; {len(report["loads"])} page loads; '
+          f'slowest first meeting {slowest} s; browser {report["browser"]}')
+    for line in failed:
+        print("FAIL", line)
+    return 0 if report["pass"] else 1
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.stdout.flush()
+    os._exit(code)

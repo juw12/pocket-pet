@@ -1,0 +1,8 @@
+{
+  "checks": 23449,
+  "failures": 0,
+  "pin_sets_accepted": 792,
+  "pass": true,
+  "compiler": "clang version 22.1.8",
+  "system": "Windows-10-10.0.19045-SP0"
+}

@@ -4,6 +4,7 @@
     python run_host_test.py scripts   write the event scripts and the simulator's results (node make_scripts.js)
     python run_host_test.py run       run both C++ programs on the scripts
     python run_host_test.py compare   compare, write out/host_test_report.json and out/eyes_firmware_vs_simulator.png
+    python run_host_test.py console   build and run the settings-console test, write out/console_test_report.json
 
 Pass rules (fixed before the first comparison):
   brain  every trace line identical
@@ -67,6 +68,21 @@ def build():
     call([*compiler(), *flags, "-o", OUT / "brain_host.exe", "brain_host.cpp"])
     call([*compiler(), *flags, "-DARDUINO=10819", "-I", "shim", "-I", GFX, "-o", OUT / "eyes_host.exe",
           "eyes_host.cpp", GFX / "Adafruit_GFX.cpp"])
+
+
+def console():
+    """The serial settings console (KedipConsole.h): every meet value and pin set, and the brain's answer."""
+    OUT.mkdir(exist_ok=True)
+    call([*compiler(), "-std=c++17", "-O1", "-Wno-everything", "-o", OUT / "console_host.exe", "console_host.cpp"])
+    done = subprocess.run([str(OUT / "console_host.exe")], capture_output=True, text=True, creationflags=QUIET)
+    print(done.stdout[-3000:], done.stderr[-3000:], flush=True)
+    lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
+    report = json.loads(lines[-1]) if lines else {"pass": False, "checks": 0, "failures": -1}
+    report["compiler"] = compiler_version()
+    report["system"] = platform.platform()
+    (OUT / "console_test_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if done.returncode != 0 or not report["pass"]:
+        sys.exit(1)
 
 
 def scripts():
@@ -209,6 +225,6 @@ def sheet(firmware, simulator, path, names=None):
 
 
 if __name__ == "__main__":
-    steps = {"build": build, "scripts": scripts, "run": run, "compare": compare}
+    steps = {"build": build, "scripts": scripts, "run": run, "compare": compare, "console": console}
     for name in sys.argv[1:] or ["scripts", "run", "compare"]:
         steps[name]()

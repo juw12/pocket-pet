@@ -45,6 +45,10 @@ jobs:
           git checkout -q FETCH_HEAD
           grep '^version=2.0.0' library.properties
 
+      - name: Browser tool for the simulator page check (one machine is enough; without it that step is a SKIP)
+        if: matrix.os == 'ubuntu-24.04' && matrix.cxx == 'g++'
+        run: python3 -m pip install --user --break-system-packages playwright==1.60.0 || true
+
       - name: Rebuild and re-run every check
         env:
           KEDIP_CXX: ${{ matrix.cxx }}
@@ -64,4 +68,15 @@ jobs:
                 "of", eyes["animation"]["frames"], "| largest number difference:", eyes["largest_state_difference"])
           print("stills differing pixels:", {name: entry["differing_pixels"] for name, entry in eyes["still"].items()})
           print("pass:", report["pass"])
+          EOF
+
+      - name: Settings console and simulator page
+        if: always()
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          for path in ("kedip/firmware/host_test/out/console_test_report.json", "kedip/simulator/out/page_report.json"):
+              report = json.loads(pathlib.Path(path).read_text())
+              print(path, "| checks:", report["checks"], "| pass:", report["pass"], "|",
+                    report.get("compiler") or report.get("browser"))
           EOF

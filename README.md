@@ -65,9 +65,10 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 | The behaviour rules do what the guide says | 49 of 49 checks pass | `node kedip/simulator/test_core.js` |
 | The firmware's own C++ files give the same results as the simulator | 698,831 behaviour lines identical over 400 random scenarios; 3,652 of 3,652 screen frames identical to the pixel. The first run failed the pixel rule and is kept on file. | `kedip/firmware/host_test/run_host_test.py`, report in `kedip/firmware/host_test/out/host_test_report.json` |
 | The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
-| The firmware fits the chip | compiles for the ESP32-C3 at 1,026,299 bytes, 78 % of the app partition; the Mochi-board build is 1,024,085 bytes, 78 % | `kedip/firmware/build/compile_report.json` |
+| The firmware fits the chip | compiles for the ESP32-C3 at 1,028,759 bytes, 78 % of the app partition; the Mochi-board build is 1,028,065 bytes, 78 % | `kedip/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `kedip/cad/build_pet.py`, report in `kedip/cad/out/check_report.json` |
-| The simulator works on a phone | no sideways scroll from 320 to 1440 px, light and dark, two pets meet within 6 s of one tap | open the link above |
+| The simulator works on a phone | 74 of 74 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces | `kedip/simulator/check_page.py`, report in `kedip/simulator/out/page_report.json` |
+| The settings typed over USB accept only valid values | 23,449 of 23,449 checks pass on a PC: every `meet` value from -200 to 100, every set of three pins from -1 to 22, and the brain's yes or no at every level. Never run on a board. | `kedip/firmware/host_test/run_host_test.py console`, report in `kedip/firmware/host_test/out/console_test_report.json` |
 
 None of these rows tests the real pet. They show the design is consistent with itself.
 
@@ -95,14 +96,20 @@ with a pass mark and a fallback for each (`kedip/docs/bench_log.csv`).
 
 - Parts: about Rp 160,800 per pet with your own printer (Rp 135,800 from linked listings, Rp 25,000 estimated).
   The feature needs a pair, about Rp 322,000. Shopping list: `kedip/docs/prototype_kit_x2.csv`.
-- Time: about 3 hours of bench work for two, estimated, with the shells already printed.
+- Time: about 3 hours of bench work for two, estimated. That is with the shells already printed; printing them
+  is about 2 to 3 more hours of printer time, also estimated.
+- Tuning without a rebuild: how close two pets must be is set by typing `meet -55` into a serial console (the
+  flasher page has one). On a Mochi board the screen and touch pins are set the same way (`pins 8 9 1`), and
+  `watch` shows which pin the touch pad is on. These commands compile and their rules pass a PC test; they have
+  never run on a board.
 - Ready-made firmware: `kedip/firmware/build/kedip_pet_merged_0x0.bin`. Shell files: `kedip/cad/out/kedip_tub_print.stl`
   and `kedip/cad/out/kedip_lid_print.stl`.
 - No soldering, no shell: the same pet is also built for the ready-made Mochi desk boards (an ESP32-C3 SuperMini
   with a 0.96 inch screen, sold already wired). Flash two from the browser at
   https://juw12.github.io/pocket-pet/kedip/flash/. One marketplace listing showed such a board at Rp 100,000, so
   about Rp 200,000 for a pair. The pin numbers (screen on GPIO20 and GPIO21, touch on GPIO1) come from three
-  open Mochi projects, not from that listing; a board wired another way shows nothing. These boards have no
+  open Mochi projects, not from that listing; a board wired another way shows nothing until its pins are typed
+  into the console. These boards have no
   shake switch: a double tap, or plugging both in together, starts the call. Binary:
   `kedip/firmware/build/kedip_pet_mochi_merged_0x0.bin`, built with `-DKEDIP_BOARD_MOCHI=1`. Never run on a board.
 

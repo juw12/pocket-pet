@@ -147,9 +147,12 @@
     <p class="small">One tap is a pat. After 45 seconds with no touch the screen turns off; touch wakes it. A board
     without a touch pad stays off until you unplug it and plug it in again.</p>
     <p class="small">Nothing appears on the screen? The on-board light blinks fast when no screen is found. Your
-    board may use other pins: change the pin numbers at the top of
-    <a href="https://github.com/juw12/pocket-pet/blob/main/kedip/firmware/kedip_pet/kedip_pet.ino">kedip_pet.ino</a>
-    and build it yourself.</p>
+    board may use other pins. No rebuild needed: press the install button again and choose "Logs &amp; Console"
+    (or open any serial monitor at 115200), then type <code>?</code> then Enter to see the pins in use. <code>pins 8 9 1</code> sets screen SDA, screen SCL and
+    the touch pin and restarts the board; <code>pins default</code> goes back. Take the numbers from the seller's
+    listing or the labels on the board: the firmware does not search by itself. The full list is in the
+    <a href="https://github.com/juw12/pocket-pet/blob/main/kedip/docs/BUILD.md#mochi-boards">build guide</a>.
+    These commands pass a rule test on a PC and have never run on a board.</p>
   </section>
 
   <section class="card" style="margin-top: 14px;">
