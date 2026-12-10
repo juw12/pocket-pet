@@ -29,20 +29,23 @@ Prices and features are from the makers' own pages or shop listings, read on 9 D
 | Product | Price | What it is | Meets another one in person? |
 |---|---|---|---|
 | [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk |
-| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Not stated on the page read |
-| [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | Not stated on the page read |
-| [Mochi-style clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 100,000-270,000 | ESP32 and a screen face | Not stated in the listings read |
+| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back" (read through a search tool on 10 Dec 2026; the page did not open from the author's network) |
+| [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | None found: not on the product page, and a search on 10 Dec 2026 found no statement from the maker |
+| [Mochi-style clones](https://www.tokopedia.com/search?q=dasai%20mochi) | about Rp 100,000-270,000 | ESP32 and a screen face | None found in the listings read |
 | [Tamagotchi](https://tamagotchi.com/) | not captured | Virtual pet on a key chain | Yes, units connect |
-| **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **That is the whole point: shake two together and both remember** (simulated only, see above) |
+| **This project** | parts about Rp 160,800 per pet (a parts cost, not a selling price) | Screen-eyed pet on a bag strap | **It is the main feature: shake two together and both remember** (simulated only, see above) |
 
 The difference in one line: the cheap ones are a face on a screen, alone; the ones that react to each other cost
-US$140 and up and sit on a desk. This one is built around meeting another owner's pet, at the price of the cheap ones.
+US$140 and up (Eilik on a desk, AIBI Pocket in a pocket). This one is built around meeting another owner's pet,
+at the parts cost of the cheap ones, with every file open.
 
 What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
 and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
 about 1 to 1.5 hours, and the favourite moment is watching two units interact.
 
-Limits of this comparison: it covers what is listed and reviewed in English and on Indonesian marketplaces;
+Limits of this comparison: meeting in person is not a new idea (AIBI Pocket and Tamagotchi already do it), so
+what differs here is the price and the open design, not the feature. It covers what is listed and reviewed in
+English and on Indonesian marketplaces;
 hobby projects with radio pairing already exist; a clone seller could add the same feature quickly. The
 difference is a design choice, not a protected invention.
 

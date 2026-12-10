@@ -4,6 +4,16 @@ Kedip is a 45.6 x 48.3 x 19.5 mm cat-shaped pocket pet with animated OLED eyes.
 Pat its head and it reacts. Shake two of them close together and they become friends:
 hearts on both, the friend is saved, and new eye expressions unlock at 1, 3 and 5 friends.
 
+> **Quick start, the short version**
+>
+> 1. Buy the parts for two pets: `prototype_kit_x2.csv`, about Rp 322,000 with your own printer.
+> 2. Print `kedip/cad/out/kedip_tub_print.stl` and `kedip/cad/out/kedip_lid_print.stl`, twice (section 2).
+> 3. Change the charger resistor to 10 k **before** a battery goes near it (section 3).
+> 4. Wire and assemble (sections 4 and 5), then flash `kedip/firmware/build/kedip_pet_merged_0x0.bin` (section 6).
+> 5. Work down the bench log, 27 checks, and write every result in `bench_log.csv`.
+>
+> Nobody has built one yet, so you would be the first. The sections below hold the detail.
+
 Status of this design, honestly:
 
 | Item | Status |
@@ -68,6 +78,11 @@ Tools: soldering iron with a fine tip, flux, tweezers, multimeter, calipers, 3D 
 | 10 k for the charger (section 3) | Surface-mount, size 0603 or 0805, marked `103`. A leaded 10 k soldered across the two pads also works. | Reads 9.5 to 10.5 k |
 | 1N5817 diode | Black body, name printed on it. The stripe is the cathode: current leaves on the stripe side. | Diode range: 0.15 to 0.45 V one way, open the other way. A reading near 0.6 V means it is not a Schottky diode; do not use it here. |
 | S8050 transistor | Flat face towards you, legs down, left to right: **emitter, base, collector** (Unisonic S8050 datasheet: https://www.unisonic.com.tw/uploadfiles/836/part_no_pdf/S8050.pdf). | Diode range, red probe on the middle leg: about 0.6 to 0.7 V to each outer leg. If the middle leg does not behave as the base, your make has another leg order: follow its datasheet. |
+
+![The S8050 leg order and the charger resistor to change](img/small_parts.svg)
+
+The right half of the picture is a circuit view, not the board layout: modules differ, so find the resistor by
+following the track from pin 2 of the chip.
 
 If the motor never buzzes but everything else works, the S8050 leg order is the first thing to check. The motor is optional: the pet works without lines 7 and 9's transistor.
 

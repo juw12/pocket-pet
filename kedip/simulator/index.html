@@ -100,6 +100,10 @@
   input[type=range] { width: 100%; margin: 6px 0 0; }
   details { margin-top: 12px; }
   summary { cursor: pointer; font-weight: 650; padding: 6px 0; }
+  .hints { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .hints li { display: flex; gap: 8px; align-items: flex-start; }
+  .hints svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
   .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
   .note a { color: inherit; }
@@ -138,15 +142,15 @@
     <label>Distance between the two: <b id="distanceText"></b>
       <input type="range" id="distance" min="2" max="300" value="10">
     </label>
+    <ul class="hints" aria-label="More to try">
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.5"/><circle cx="9" cy="9" r="6.5"/></svg><span>Tap a pet's head to pat it. Hold shows its friend count.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="1.8"/><path d="M4.8 4.8a6 6 0 0 0 0 8.4M13.2 4.8a6 6 0 0 1 0 8.4M3 15L15 3"/></svg><span>Shake one alone: it calls, nobody answers, it looks sad.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14M5 6L2 9l3 3M13 6l3 3-3 3"/></svg><span>Slide to 150 cm and shake both: too far, no meeting.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14 11.2A6.2 6.2 0 1 1 6.8 4a4.8 4.8 0 0 0 7.2 7.2z"/></svg><span>Leave them alone: sleepy at 20 s, asleep at about 46 s.</span></li>
+      <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="2.5" width="6" height="13" rx="1.5"/><path d="M2.8 6.5v5M15.2 6.5v5"/></svg><span>On a phone, shake the phone itself. Keyboard: space.</span></li>
+    </ul>
     <details>
-      <summary>More to try</summary>
-      <ul>
-        <li>Tap a pet's head to pat it. Hold shows its friend count.</li>
-        <li>Shake one alone: it calls, nobody answers, it looks sad.</li>
-        <li>Slide to 150 cm and shake both: too far, no meeting.</li>
-        <li>Leave them alone: sleepy at 20 s, asleep at about 46 s.</li>
-        <li>On a phone, shake the phone itself. Keyboard: space.</li>
-      </ul>
+      <summary>Event log</summary>
       <div id="log"></div>
     </details>
     <div class="note">This page runs the same rules as the pet's firmware: 698,831 behaviour results and

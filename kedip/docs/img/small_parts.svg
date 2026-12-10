@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img"
+     aria-label="Left: S8050 transistor seen from its flat face, legs down, left to right emitter, base, collector. Right: TP4056 chip from above, pin 2 goes through the resistor marked 122 to ground; replace that resistor with 10 k.">
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #1f2330; }
+    .title { font-size: 17px; font-weight: 700; }
+    .label { font-size: 14px; }
+    .small { font-size: 12px; fill: #4a5060; }
+    .line { stroke: #1f2330; stroke-width: 2.5; fill: none; }
+    .body { fill: #2b2f3a; stroke: #1f2330; stroke-width: 2; }
+    .warn { fill: #c2410c; }
+    .warnline { stroke: #c2410c; stroke-width: 2.5; fill: none; }
+  </style>
+  <rect x="0" y="0" width="760" height="330" fill="#ffffff"/>
+  <line x1="350" y1="20" x2="350" y2="310" stroke="#d5d8de" stroke-width="1.5"/>
+
+  <text class="title" x="24" y="36">S8050: flat face towards you, legs down</text>
+  <rect class="body" x="120" y="70" width="110" height="80" rx="6"/>
+  <text x="175" y="104" text-anchor="middle" style="fill:#ffffff;font-size:15px;font-weight:700">S8050</text>
+  <text x="175" y="126" text-anchor="middle" style="fill:#c9ccd3;font-size:11px">flat face</text>
+  <line class="line" x1="145" y1="150" x2="145" y2="225"/>
+  <line class="line" x1="175" y1="150" x2="175" y2="225"/>
+  <line class="line" x1="205" y1="150" x2="205" y2="225"/>
+  <text class="label" x="145" y="246" text-anchor="middle" font-weight="700">E</text>
+  <text class="label" x="175" y="246" text-anchor="middle" font-weight="700">B</text>
+  <text class="label" x="205" y="246" text-anchor="middle" font-weight="700">C</text>
+  <text class="small" x="24" y="276">E emitter: to GND</text>
+  <text class="small" x="24" y="294">B base: 1 k from GPIO10, and 10 k to GND</text>
+  <text class="small" x="24" y="312">C collector: to motor (-)</text>
+
+  <text class="title" x="374" y="36">Charger: the resistor on pin 2</text>
+  <rect class="body" x="420" y="78" width="120" height="124" rx="6"/>
+  <circle cx="436" cy="94" r="5" fill="#ffffff"/>
+  <text x="480" y="136" text-anchor="middle" style="fill:#ffffff;font-size:15px;font-weight:700">TP4056</text>
+  <text x="480" y="156" text-anchor="middle" style="fill:#c9ccd3;font-size:11px">seen from above</text>
+  <line class="line" x1="394" y1="98" x2="420" y2="98"/>
+  <line class="warnline" x1="394" y1="126" x2="420" y2="126"/>
+  <line class="line" x1="394" y1="154" x2="420" y2="154"/>
+  <line class="line" x1="394" y1="182" x2="420" y2="182"/>
+  <line class="line" x1="540" y1="98" x2="566" y2="98"/>
+  <line class="line" x1="540" y1="126" x2="566" y2="126"/>
+  <line class="line" x1="540" y1="154" x2="566" y2="154"/>
+  <line class="line" x1="540" y1="182" x2="566" y2="182"/>
+  <text class="small" x="388" y="102" text-anchor="end">1</text>
+  <text class="small warn" x="388" y="130" text-anchor="end" font-weight="700">2</text>
+  <text class="small" x="388" y="158" text-anchor="end">3</text>
+  <text class="small" x="388" y="186" text-anchor="end">4</text>
+  <text class="small" x="572" y="186">5</text>
+  <text class="small" x="572" y="158">6</text>
+  <text class="small" x="572" y="130">7</text>
+  <text class="small" x="572" y="102">8</text>
+  <path class="warnline" d="M394 126 H366 V236 H430"/>
+  <rect x="430" y="222" width="64" height="28" rx="3" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="462" y="241" text-anchor="middle" class="label warn" font-weight="700">122</text>
+  <path class="line" d="M494 236 H560 V262"/>
+  <path class="line" d="M544 262 H576 M550 270 H570 M556 278 H564"/>
+  <text class="small" x="586" y="270">GND</text>
+  <text class="label warn" x="374" y="296" font-weight="700">Replace "122" (1.2 k) with 10 k</text>
+  <text class="small" x="374" y="314">Circuit view, not the board layout. The dot marks pin 1.</text>
+</svg>
