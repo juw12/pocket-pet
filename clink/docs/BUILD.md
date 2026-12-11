@@ -189,6 +189,8 @@ The same circuit as text, for a terminal or a printout:
 How the power path works: one USB-C port (the SuperMini's) does both charging and flashing.
 USB plugged in: the 5V pin carries about 5 V, the charger fills the battery, and the diode blocks the battery from fighting USB.
 USB unplugged and switch on: the battery feeds the 5V pin through the diode, and the board's regulator makes 3.3 V.
+The diode costs some voltage on the way: at most 0.45 V at 1 A for a 1N5817 by its datasheet
+(https://www.vishay.com/docs/88525/1n5817.pdf), less at this pet's current. Check C1 measures what is left.
 
 **Bench-check before closing the shell** (this path is a paper design). The four power checks, C1 to C4 in the
 bench log below, come first:
@@ -207,14 +209,18 @@ way the USB notch is on your right. The picture is drawn by `clink/cad/draw_asse
 as the shell, so sizes and places are to scale (1 mm is 4.4 px); the part outlines are the simple boxes the
 clearance check uses, and real parts differ a little. Nobody has assembled one yet.
 
-1. OLED: screen down into the front shell, between the four corner ribs. Fix with two small pieces of foam tape on the PCB corners. No glue on the glass.
-2. TTP223: flat against the inside of the top wall (between the ears) with foam tape, pad facing the wall. This is the "pat the head" spot.
-3. Battery: on foam tape behind the OLED. Keep the soldering iron away from it; solder the battery wires last.
-4. SW-18010P: lying above the battery, fixed with a dot of hot glue on its body (not the spring end).
-5. Coin motor: its own adhesive pad on the side wall away from the USB notch (on your left in the picture).
-6. Slide switch: lever through the slot in the bottom wall between the feet, dot of glue on the body.
-7. SuperMini and TP4056: on the lid side. The lid ribs locate the SuperMini and take the push when you plug in USB. The USB-C mouth lines up with the notch in the side wall (on your right in the picture; on the left when you look at the pet's face).
-8. Close the lid with four M2 x 8 screws into the ears and feet. Do not over-tighten; they cut their own thread in the plastic.
+| Step | Do | You should see | If not |
+|---|---|---|---|
+| 1. Screen | OLED: screen down into the front shell, between the four corner ribs. Fix with two small pieces of foam tape on the PCB corners. No glue on the glass. | The board drops in without force and has a little play (0.25 mm per side). From the front, the whole lit picture shows in the window. | Will not go in: look for print strings on the ribs and trim them. Picture cut off at an edge: that is check A1, set the offset and reprint. |
+| 2. Touch board | TTP223: flat against the inside of the top wall (between the ears), pad facing the wall. This is the "pat the head" spot. Hold it with tape over its back or a dot of glue at its edges. Nothing thick between pad and wall: foam tape there leaves a gap. | From the side, no gap between the board and the wall. | It rocks: a wire or a solder blob is on the pad side. Move it to the other side. |
+| 3. Battery | Battery: on foam tape behind the OLED. Keep the soldering iron away from it; solder the battery wires last. | The cell lies flat and does not rock. No wire runs under it. | It rocks: a wire or a solder joint is under it. Re-route the wire or trim the joint. Do not press the cell down. |
+| 4. Shake switch | SW-18010P: lying above the battery, fixed with a dot of hot glue on its body (not the spring end). | Multimeter on continuity across its two legs: silent at rest, beeps when you shake the shell. | Always silent: glue reached the spring end, fit a new switch. Always beeping: the legs touch each other or another part. |
+| 5. Motor | Coin motor: its own adhesive pad on the side wall away from the USB notch (on your left in the picture). | It sits flat on the wall. Its two thin wires have slack. | Does not stick: wipe the wall clean, or add a dot of hot glue at the edge. The wires tear easily: never pull the motor by them. |
+| 6. Slide switch | Slide switch: lever through the slot in the bottom wall between the feet, dot of glue on the body. | The lever moves from end to end without rubbing, and the body stays put when you slide it. | Lever rubs: glue is in the slot, or the body sits skew. Warm the glue and set it again. |
+| 7. The two boards | SuperMini and TP4056: on the lid side. The lid ribs locate the SuperMini and take the push when you plug in USB. The USB-C mouth lines up with the notch in the side wall (on your right in the picture; on the left when you look at the pet's face). | Hold the lid in place: the USB mouth sits level with the outside of the wall, and a cable plugs in all the way. | Mouth sits too deep or sticks out: that is check A2, set the overhang and reprint. Cable stops short: trim the notch with a knife. |
+| 8. Close | Close the lid with four M2 x 8 screws into the ears and feet. Do not over-tighten; they cut their own thread in the plastic. | The lid sits down all round **before** any screw goes in. After closing, the pet still wakes on a tap. | A gap before the screws: a wire lies on a rib or under a board. Open and re-route; never pull the lid down with the screws. No wake on a tap: check E6. |
+
+The "You should see" column is what the CAD model and the parts' usual behaviour predict. Nobody has seen it on a real pet yet.
 
 Depth check from CAD: the cavity is 15.9 mm deep, the parts stack is 13.26 mm, leaving 2.64 mm for tape and wires. Keep wires short.
 
@@ -330,7 +336,7 @@ It is drawn by `clink/cad/draw_fit_card.py` from the same numbers as the shell.
 | B1 | Charger resistor changed | Replace the resistor marked 122 with 10 k, the four pictured steps in section 3 | Ohms across the new part: 9.5 to 10.5 k (4.7 k at most, only if the cell allows 1 C) | Cannot find it: it is the resistor between pin 2 of the TP4056 chip and ground. Do not connect the battery until it is changed |
 | B2 | Charge current | Multimeter in series with the battery, USB power on IN+ | About 0.13 A (0.10 to 0.16 A) | Above 0.16 A: unplug, the resistor is not 10 k. Below 0.10 A: the cell may be nearly full (current falls above 4.1 V); retest on a cell near 3.7 V |
 | | **Wired, shell open** | | | |
-| C1 | 3V3 on battery | Switch on, no USB, battery near 3.7 V: measure the 3V3 pin | At least 3.0 V | Check the diodes are 1N5817 (not 1N4007 or 1N4148). Still low: stop and report it, the power design needs a change |
+| C1 | 3V3 on battery | Switch on, no USB, battery near 3.7 V: measure the 3V3 pin | At least 3.0 V | Check the diodes are 1N5817 (not 1N4007 or 1N4148). Still low: with the pet on, measure B+ and the 5V pin. More than 0.45 V apart (the 1N5817's datasheet maximum, and that is at 1 A): the loss is in a joint, the switch or the diode. Re-solder, then fit another diode. Less than that and still under 3.0 V: the board's regulator needs more than this design leaves it. Stop, write the three voltages down and report them |
 | C2 | Charging while running | Plug in USB with the pet on | Charger LED shows charging and the pet keeps running | No charging: check the wire from the 5V pin to IN+. Pet resets: check the diode stripe points to the 5V pin |
 | C3 | Off means off | Switch off, no USB: measure the 5V pin | 0 V | The switch must sit between OUT+ and the diode, not on the battery wires |
 | C4 | Sleep current | Multimeter in series with the battery, pet asleep (after about 46 s) | Under 1 mA. Write the number: it decides the battery life | Check the 10 k from the S8050 base to ground. If the board has an always-on power LED, removing it lowers the number. Still high: write it down and redo the sum in section 8 |
@@ -350,7 +356,7 @@ It is drawn by `clink/cad/draw_fit_card.py` from the same numbers as the shell.
 | E3 | Meet level set | In the serial console of each pet type `meet <n>`, n between E1 and E2 (no re-flash) | Value written down (default -50) | Not a pass or fail |
 | E4 | They meet | Shake both, touching | Hearts on both, friend count +1 on both | Lower the meet level by 5 (type `meet -55` on both), try again |
 | E5 | They do not meet at 1 m | Shake both, 1 m apart, 5 tries | 0 of 5 become friends | Raise the meet level by 5 (type `meet -45` on both), then repeat E4 |
-| E6 | Touch through the wall | Tap the head with the shell closed, 10 taps | 10 of 10 react | Press the module flat against the wall with no air gap, or thin the wall at the pad. If a capacitor is fitted on the module's sensitivity pads, remove it (section 7) |
+| E6 | Touch through the wall | Tap the head with the shell closed, 10 taps | 10 of 10 react | Work down this list, testing after each. 1: open the lid and tap the pad itself. No reaction: it is wiring, see D2. 2: press the module to the wall with a finger and tap outside. Works now: it had a gap, fix it again with nothing between pad and wall. 3: remove the capacitor on the module's sensitivity pads if one is fitted (section 7). 4: scrape the wall thinner at the pad from the inside, a little at a time |
 | | **Build** | | | |
 | F1 | Assembly time | Stopwatch from first solder joint to closed shell, minutes | Write the number (the time plan assumes 40 min) | Not a pass or fail |
 | F2 | Shell fit | Close the lid with 4 screws | No gap, no pinched wire, switch and USB reachable | Open it again: shorten or re-route wires. The spare depth is 2.64 mm |
