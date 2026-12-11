@@ -125,6 +125,22 @@ Files: `clink/cad/out/clink_tub_print.stl` (front, already face-down) and `clink
 - **Before printing, measure your OLED module.** The window position assumes the lit area sits 2.0 mm above the PCB centre. Modules differ by about +/-1.5 mm. If yours differs, change `oled_aa_offset_y` in `clink/cad/build_pet.py` and re-run it (it re-checks every clearance and rewrites the STL files).
 - Also check `usb_overhang` (assumed 1.0 mm): how far the USB-C mouth sticks out past the SuperMini PCB edge.
 
+### A resin printer instead
+
+The shell is drawn for filament. One resin job was set up as a check and sent to a printer on 11 Dec 2026
+(PreForm 3.66, Form 3+, Rigid 10K V1 resin, 0.1 mm layers, four parts for two pets). No part has come back yet.
+The read-out is in `clink/cad/out/resin_job.json`.
+
+- Turn both parts over so the inside faces the build platform, then tilt them 35 degrees (X = 145 in PreForm).
+  Loaded as the files come, open side up, PreForm warns that each part is a suction cup. Turned over, that check passes.
+- Automatic supports with the resin's defaults (0.5 mm touch points), then "layout all". All four of PreForm's
+  checks pass: supports, minima, cups, overlap.
+- The job reads 3 h 17 min and 48.86 mL with supports and rafts. The four parts alone are 26.10 mL.
+- **Screws.** The M2 screws cut their own thread. That suits PLA. Rigid 10K breaks at about 1 % stretch
+  ([Formlabs data sheet](https://formlabs-media.formlabs.com/datasheets/1901266-TDS-ENUS-0.pdf)), so a screw may
+  crack an ear or a foot. This is not tested. *est.*: tape the lid on for the fit check, and open the four pilot
+  holes from 1.7 to 1.8 mm with a hand drill before you drive a screw. A tougher resin suits the screws better.
+
 ## 3. Modify the charger first (do not skip)
 
 The TP4056 module ships set to 1 A charging. That is four times too much for a 250 mAh cell.

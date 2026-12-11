@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-11",
+ "software": "PreForm 3.66.0.679",
+ "printer": "Form 3+",
+ "resin": "Rigid 10K V1",
+ "layer_height_mm": 0.1,
+ "parts": {
+  "clink_tub_print": 2,
+  "clink_lid_print": 2
+ },
+ "pets": 2,
+ "orientation": {
+  "x_rotation_deg": 145,
+  "meaning": "inside faces the build platform, tilted 35 degrees"
+ },
+ "supports": {
+  "method": "automatic, resin defaults",
+  "touchpoint_mm": 0.5,
+  "layout": "layout all"
+ },
+ "print_time": "3h 17m",
+ "print_time_s": 11820,
+ "volume_ml": {
+  "with_supports_and_rafts": 48.86,
+  "models_only": 26.1
+ },
+ "preform_checks": {
+  "undersupported": "pass",
+  "minima": "pass",
+  "cups": "pass",
+  "overlap": "pass"
+ },
+ "as_loaded_warning": "open side up, PreForm warns of suction-cup geometry on each part",
+ "not_checked": [
+  "no part has come back from the printer",
+  "fit of the screen, board and lid in a resin shell",
+  "whether the self-tapping M2 screws crack the ears or feet in Rigid 10K",
+  "size change after wash and cure"
+ ],
+ "limits": "a PreForm estimate with the printer offline; the .form file is not kept here"
+}
