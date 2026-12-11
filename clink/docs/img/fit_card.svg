@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" role="img"
+     aria-label="A page to print at full size. A box the size of a bank card tests the print. Then three outlines: the screen board with the range the lit area must stay in, the SuperMini board with a scale for how far the USB socket sticks out, and the largest battery that fits.">
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #1b1f2a; }
+    .title { font-size: 6px; font-weight: 700; }
+    .head { font-size: 4.4px; font-weight: 700; }
+    .body { font-size: 3.3px; }
+    .tiny { font-size: 2.4px; }
+    .outline { fill: none; stroke: #1b1f2a; stroke-width: 0.25; }
+    .mark { stroke: #1b1f2a; stroke-width: 0.25; }
+    .thin { stroke: #1b1f2a; stroke-width: 0.15; }
+    .pass { stroke: #c8242b; stroke-width: 0.5; }
+    .band { fill: #c8242b; fill-opacity: 0.14; stroke: none; }
+    .dash { fill: none; stroke: #1b1f2a; stroke-width: 0.15; stroke-dasharray: 1 0.8; }
+  </style>
+  <rect x="0" y="0" width="210" height="297" fill="#ffffff"/>
+  <text class="title" x="15" y="17" text-anchor="start">Clink fit card: three checks on paper, for a builder with no calipers</text>
+  <text class="body" x="15" y="24" text-anchor="start">Print on A4 at 100 % (&quot;actual size&quot;, not &quot;fit to page&quot;). Do the print check first.</text>
+  <text class="body" x="15" y="28.2" text-anchor="start">Paper is good to about half a millimetre. Nobody has built this pet yet, so this card is untested too.</text>
+  <text class="head" x="15" y="36" text-anchor="start">Print check</text>
+  <rect class="outline" x="15" y="40" width="85.6" height="54" rx="3"/>
+  <text class="body" x="21" y="58" text-anchor="start">Lay a bank card or ID card on this box.</text>
+  <text class="body" x="21" y="62.2" text-anchor="start">It must cover the box edge to edge:</text>
+  <text class="body" x="21" y="66.4" text-anchor="start">85.6 x 54 mm. If it does not,</text>
+  <text class="body" x="21" y="70.6" text-anchor="start">the print is not at 100 %. Print again.</text>
+  <text class="body" x="112.6" y="36" text-anchor="start">Or measure this with any ruler: 80 mm</text>
+  <line class="mark" x1="112.6" y1="48" x2="192.6" y2="48"/>
+  <line class="thin" x1="112.6" y1="48" x2="112.6" y2="43"/>
+  <text class="tiny" x="112.6" y="53" text-anchor="middle">0</text>
+  <line class="thin" x1="113.6" y1="48" x2="113.6" y2="46"/>
+  <line class="thin" x1="114.6" y1="48" x2="114.6" y2="46"/>
+  <line class="thin" x1="115.6" y1="48" x2="115.6" y2="46"/>
+  <line class="thin" x1="116.6" y1="48" x2="116.6" y2="46"/>
+  <line class="thin" x1="117.6" y1="48" x2="117.6" y2="44.5"/>
+  <line class="thin" x1="118.6" y1="48" x2="118.6" y2="46"/>
+  <line class="thin" x1="119.6" y1="48" x2="119.6" y2="46"/>
+  <line class="thin" x1="120.6" y1="48" x2="120.6" y2="46"/>
+  <line class="thin" x1="121.6" y1="48" x2="121.6" y2="46"/>
+  <line class="thin" x1="122.6" y1="48" x2="122.6" y2="43"/>
+  <text class="tiny" x="122.6" y="53" text-anchor="middle">10</text>
+  <line class="thin" x1="123.6" y1="48" x2="123.6" y2="46"/>
+  <line class="thin" x1="124.6" y1="48" x2="124.6" y2="46"/>
+  <line class="thin" x1="125.6" y1="48" x2="125.6" y2="46"/>
+  <line class="thin" x1="126.6" y1="48" x2="126.6" y2="46"/>
+  <line class="thin" x1="127.6" y1="48" x2="127.6" y2="44.5"/>
+  <line class="thin" x1="128.6" y1="48" x2="128.6" y2="46"/>
+  <line class="thin" x1="129.6" y1="48" x2="129.6" y2="46"/>
+  <line class="thin" x1="130.6" y1="48" x2="130.6" y2="46"/>
+  <line class="thin" x1="131.6" y1="48" x2="131.6" y2="46"/>
+  <line class="thin" x1="132.6" y1="48" x2="132.6" y2="43"/>
+  <text class="tiny" x="132.6" y="53" text-anchor="middle">20</text>
+  <line class="thin" x1="133.6" y1="48" x2="133.6" y2="46"/>
+  <line class="thin" x1="134.6" y1="48" x2="134.6" y2="46"/>
+  <line class="thin" x1="135.6" y1="48" x2="135.6" y2="46"/>
+  <line class="thin" x1="136.6" y1="48" x2="136.6" y2="46"/>
+  <line class="thin" x1="137.6" y1="48" x2="137.6" y2="44.5"/>
+  <line class="thin" x1="138.6" y1="48" x2="138.6" y2="46"/>
+  <line class="thin" x1="139.6" y1="48" x2="139.6" y2="46"/>
+  <line class="thin" x1="140.6" y1="48" x2="140.6" y2="46"/>
+  <line class="thin" x1="141.6" y1="48" x2="141.6" y2="46"/>
+  <line class="thin" x1="142.6" y1="48" x2="142.6" y2="43"/>
+  <text class="tiny" x="142.6" y="53" text-anchor="middle">30</text>
+  <line class="thin" x1="143.6" y1="48" x2="143.6" y2="46"/>
+  <line class="thin" x1="144.6" y1="48" x2="144.6" y2="46"/>
+  <line class="thin" x1="145.6" y1="48" x2="145.6" y2="46"/>
+  <line class="thin" x1="146.6" y1="48" x2="146.6" y2="46"/>
+  <line class="thin" x1="147.6" y1="48" x2="147.6" y2="44.5"/>
+  <line class="thin" x1="148.6" y1="48" x2="148.6" y2="46"/>
+  <line class="thin" x1="149.6" y1="48" x2="149.6" y2="46"/>
+  <line class="thin" x1="150.6" y1="48" x2="150.6" y2="46"/>
+  <line class="thin" x1="151.6" y1="48" x2="151.6" y2="46"/>
+  <line class="thin" x1="152.6" y1="48" x2="152.6" y2="43"/>
+  <text class="tiny" x="152.6" y="53" text-anchor="middle">40</text>
+  <line class="thin" x1="153.6" y1="48" x2="153.6" y2="46"/>
+  <line class="thin" x1="154.6" y1="48" x2="154.6" y2="46"/>
+  <line class="thin" x1="155.6" y1="48" x2="155.6" y2="46"/>
+  <line class="thin" x1="156.6" y1="48" x2="156.6" y2="46"/>
+  <line class="thin" x1="157.6" y1="48" x2="157.6" y2="44.5"/>
+  <line class="thin" x1="158.6" y1="48" x2="158.6" y2="46"/>
+  <line class="thin" x1="159.6" y1="48" x2="159.6" y2="46"/>
+  <line class="thin" x1="160.6" y1="48" x2="160.6" y2="46"/>
+  <line class="thin" x1="161.6" y1="48" x2="161.6" y2="46"/>
+  <line class="thin" x1="162.6" y1="48" x2="162.6" y2="43"/>
+  <text class="tiny" x="162.6" y="53" text-anchor="middle">50</text>
+  <line class="thin" x1="163.6" y1="48" x2="163.6" y2="46"/>
+  <line class="thin" x1="164.6" y1="48" x2="164.6" y2="46"/>
+  <line class="thin" x1="165.6" y1="48" x2="165.6" y2="46"/>
+  <line class="thin" x1="166.6" y1="48" x2="166.6" y2="46"/>
+  <line class="thin" x1="167.6" y1="48" x2="167.6" y2="44.5"/>
+  <line class="thin" x1="168.6" y1="48" x2="168.6" y2="46"/>
+  <line class="thin" x1="169.6" y1="48" x2="169.6" y2="46"/>
+  <line class="thin" x1="170.6" y1="48" x2="170.6" y2="46"/>
+  <line class="thin" x1="171.6" y1="48" x2="171.6" y2="46"/>
+  <line class="thin" x1="172.6" y1="48" x2="172.6" y2="43"/>
+  <text class="tiny" x="172.6" y="53" text-anchor="middle">60</text>
+  <line class="thin" x1="173.6" y1="48" x2="173.6" y2="46"/>
+  <line class="thin" x1="174.6" y1="48" x2="174.6" y2="46"/>
+  <line class="thin" x1="175.6" y1="48" x2="175.6" y2="46"/>
+  <line class="thin" x1="176.6" y1="48" x2="176.6" y2="46"/>
+  <line class="thin" x1="177.6" y1="48" x2="177.6" y2="44.5"/>
+  <line class="thin" x1="178.6" y1="48" x2="178.6" y2="46"/>
+  <line class="thin" x1="179.6" y1="48" x2="179.6" y2="46"/>
+  <line class="thin" x1="180.6" y1="48" x2="180.6" y2="46"/>
+  <line class="thin" x1="181.6" y1="48" x2="181.6" y2="46"/>
+  <line class="thin" x1="182.6" y1="48" x2="182.6" y2="43"/>
+  <text class="tiny" x="182.6" y="53" text-anchor="middle">70</text>
+  <line class="thin" x1="183.6" y1="48" x2="183.6" y2="46"/>
+  <line class="thin" x1="184.6" y1="48" x2="184.6" y2="46"/>
+  <line class="thin" x1="185.6" y1="48" x2="185.6" y2="46"/>
+  <line class="thin" x1="186.6" y1="48" x2="186.6" y2="46"/>
+  <line class="thin" x1="187.6" y1="48" x2="187.6" y2="44.5"/>
+  <line class="thin" x1="188.6" y1="48" x2="188.6" y2="46"/>
+  <line class="thin" x1="189.6" y1="48" x2="189.6" y2="46"/>
+  <line class="thin" x1="190.6" y1="48" x2="190.6" y2="46"/>
+  <line class="thin" x1="191.6" y1="48" x2="191.6" y2="46"/>
+  <line class="thin" x1="192.6" y1="48" x2="192.6" y2="43"/>
+  <text class="tiny" x="192.6" y="53" text-anchor="middle">80</text>
+  <text class="head" x="15" y="108" text-anchor="start">A1  Screen: is the lit area where the window is?</text>
+  <rect class="outline" x="21" y="120" width="27.3" height="27.8" rx="0"/>
+  <line class="mark" x1="21" y1="120" x2="17" y2="120"/>
+  <line class="mark" x1="21" y1="120" x2="21" y2="116"/>
+  <line class="mark" x1="21" y1="147.8" x2="17" y2="147.8"/>
+  <line class="mark" x1="21" y1="147.8" x2="21" y2="151.8"/>
+  <line class="mark" x1="48.3" y1="120" x2="52.3" y2="120"/>
+  <line class="mark" x1="48.3" y1="120" x2="48.3" y2="116"/>
+  <line class="mark" x1="48.3" y1="147.8" x2="52.3" y2="147.8"/>
+  <line class="mark" x1="48.3" y1="147.8" x2="48.3" y2="151.8"/>
+  <text class="tiny" x="34.65" y="134.9" text-anchor="middle">screen board here,</text>
+  <text class="tiny" x="34.65" y="137.9" text-anchor="middle">picture upright</text>
+  <rect class="band" x="53.3" y="124.87" width="7" height="14.06" rx="0"/>
+  <line class="pass" x1="53.3" y1="124.87" x2="64.3" y2="124.87"/>
+  <line class="pass" x1="53.3" y1="138.93" x2="64.3" y2="138.93"/>
+  <line class="thin" x1="53.3" y1="146.9" x2="55.5" y2="146.9"/>
+  <line class="thin" x1="53.3" y1="145.9" x2="55.5" y2="145.9"/>
+  <line class="thin" x1="53.3" y1="144.9" x2="55.5" y2="144.9"/>
+  <line class="thin" x1="53.3" y1="143.9" x2="57.3" y2="143.9"/>
+  <text class="tiny" x="65.8" y="144.8" text-anchor="start">-10</text>
+  <line class="thin" x1="53.3" y1="142.9" x2="55.5" y2="142.9"/>
+  <line class="thin" x1="53.3" y1="141.9" x2="55.5" y2="141.9"/>
+  <line class="thin" x1="53.3" y1="140.9" x2="55.5" y2="140.9"/>
+  <line class="thin" x1="53.3" y1="139.9" x2="55.5" y2="139.9"/>
+  <line class="thin" x1="53.3" y1="138.9" x2="57.3" y2="138.9"/>
+  <text class="tiny" x="65.8" y="139.8" text-anchor="start">-5</text>
+  <line class="thin" x1="53.3" y1="137.9" x2="55.5" y2="137.9"/>
+  <line class="thin" x1="53.3" y1="136.9" x2="55.5" y2="136.9"/>
+  <line class="thin" x1="53.3" y1="135.9" x2="55.5" y2="135.9"/>
+  <line class="thin" x1="53.3" y1="134.9" x2="55.5" y2="134.9"/>
+  <line class="thin" x1="53.3" y1="133.9" x2="57.3" y2="133.9"/>
+  <text class="tiny" x="65.8" y="134.8" text-anchor="start">0</text>
+  <line class="thin" x1="53.3" y1="132.9" x2="55.5" y2="132.9"/>
+  <line class="thin" x1="53.3" y1="131.9" x2="55.5" y2="131.9"/>
+  <line class="thin" x1="53.3" y1="130.9" x2="55.5" y2="130.9"/>
+  <line class="thin" x1="53.3" y1="129.9" x2="55.5" y2="129.9"/>
+  <line class="thin" x1="53.3" y1="128.9" x2="57.3" y2="128.9"/>
+  <text class="tiny" x="65.8" y="129.8" text-anchor="start">+5</text>
+  <line class="thin" x1="53.3" y1="127.9" x2="55.5" y2="127.9"/>
+  <line class="thin" x1="53.3" y1="126.9" x2="55.5" y2="126.9"/>
+  <line class="thin" x1="53.3" y1="125.9" x2="55.5" y2="125.9"/>
+  <line class="thin" x1="53.3" y1="124.9" x2="55.5" y2="124.9"/>
+  <line class="thin" x1="53.3" y1="123.9" x2="57.3" y2="123.9"/>
+  <text class="tiny" x="65.8" y="124.8" text-anchor="start">+10</text>
+  <line class="thin" x1="53.3" y1="122.9" x2="55.5" y2="122.9"/>
+  <line class="thin" x1="53.3" y1="121.9" x2="55.5" y2="121.9"/>
+  <line class="thin" x1="53.3" y1="120.9" x2="55.5" y2="120.9"/>
+  <line class="dash" x1="50.3" y1="126.47" x2="53.3" y2="126.47"/>
+  <line class="dash" x1="50.3" y1="137.33" x2="53.3" y2="137.33"/>
+  <rect class="band" x="22.88" y="152.8" width="23.54" height="4" rx="0"/>
+  <line class="pass" x1="22.88" y1="152.8" x2="22.88" y2="159.8"/>
+  <line class="pass" x1="46.42" y1="152.8" x2="46.42" y2="159.8"/>
+  <text class="body" x="75.3" y="118" text-anchor="start">Power the screen so it shows a picture. Lay the board on the outline,</text>
+  <text class="body" x="75.3" y="122.2" text-anchor="start">picture upright. The outline lines should run out from under each side.</text>
+  <text class="body" x="75.3" y="126.4" text-anchor="start">Hold a card edge across the screen as a ruler.</text>
+  <text class="body" x="75.3" y="130.6" text-anchor="start"><tspan font-weight="700">Fits as drawn:</tspan> the lit area starts and ends between the two red lines,</text>
+  <text class="body" x="75.3" y="134.8" text-anchor="start">up and down (right scale) and left and right (scale below).</text>
+  <text class="body" x="75.3" y="139" text-anchor="start">The red lines are the shell window: 23.54 x 14.06 mm.</text>
+  <text class="body" x="75.3" y="143.2" text-anchor="start">For the log: read the top and the bottom of the lit area on the right</text>
+  <text class="body" x="75.3" y="147.4" text-anchor="start">scale. Halfway between them is the offset. The shell assumes +2.0 mm</text>
+  <text class="body" x="75.3" y="151.6" text-anchor="start">(the dashed ticks show where the lit area is expected).</text>
+  <text class="head" x="15" y="172" text-anchor="start">A2  SuperMini: how far does the USB socket stick out?</text>
+  <rect class="outline" x="21" y="189" width="22.52" height="18" rx="0"/>
+  <line class="mark" x1="21" y1="189" x2="18" y2="189"/>
+  <line class="mark" x1="21" y1="189" x2="21" y2="186"/>
+  <line class="mark" x1="21" y1="207" x2="18" y2="207"/>
+  <line class="mark" x1="21" y1="207" x2="21" y2="210"/>
+  <line class="mark" x1="43.52" y1="189" x2="46.52" y2="189"/>
+  <line class="mark" x1="43.52" y1="189" x2="43.52" y2="186"/>
+  <line class="mark" x1="43.52" y1="207" x2="46.52" y2="207"/>
+  <line class="mark" x1="43.52" y1="207" x2="43.52" y2="210"/>
+  <text class="tiny" x="32.26" y="197.5" text-anchor="middle">board here,</text>
+  <text class="tiny" x="32.26" y="200.5" text-anchor="middle">USB to the right</text>
+  <line class="thin" x1="43.52" y1="180" x2="43.52" y2="188"/>
+  <line class="thin" x1="43.52" y1="208" x2="43.52" y2="216"/>
+  <text class="tiny" x="43.52" y="178.8" text-anchor="middle">0</text>
+  <line class="thin" x1="44.02" y1="183" x2="44.02" y2="188"/>
+  <line class="thin" x1="44.02" y1="208" x2="44.02" y2="213"/>
+  <line class="pass" x1="44.52" y1="180" x2="44.52" y2="188"/>
+  <line class="pass" x1="44.52" y1="208" x2="44.52" y2="216"/>
+  <text class="tiny" x="44.52" y="219" text-anchor="middle">1</text>
+  <line class="thin" x1="45.02" y1="183" x2="45.02" y2="188"/>
+  <line class="thin" x1="45.02" y1="208" x2="45.02" y2="213"/>
+  <line class="thin" x1="45.52" y1="180" x2="45.52" y2="188"/>
+  <line class="thin" x1="45.52" y1="208" x2="45.52" y2="216"/>
+  <text class="tiny" x="45.52" y="178.8" text-anchor="middle">2</text>
+  <line class="thin" x1="46.02" y1="183" x2="46.02" y2="188"/>
+  <line class="thin" x1="46.02" y1="208" x2="46.02" y2="213"/>
+  <line class="thin" x1="46.52" y1="180" x2="46.52" y2="188"/>
+  <line class="thin" x1="46.52" y1="208" x2="46.52" y2="216"/>
+  <text class="tiny" x="46.52" y="219" text-anchor="middle">3</text>
+  <rect class="dash" x="43.52" y="193.53" width="1" height="8.94" rx="0"/>
+  <text class="body" x="75.3" y="182" text-anchor="start">Lay the board on the outline, parts up, USB socket to the right,</text>
+  <text class="body" x="75.3" y="186.2" text-anchor="start">the board edge on the line marked 0.</text>
+  <text class="body" x="75.3" y="190.4" text-anchor="start">Look straight down. Read where the metal mouth of the socket ends,</text>
+  <text class="body" x="75.3" y="194.6" text-anchor="start">on the lines above and below it. Lines are 0.5 mm apart: 0 and 2 are</text>
+  <text class="body" x="75.3" y="198.8" text-anchor="start">numbered above, 1 and 3 below.</text>
+  <text class="body" x="75.3" y="203" text-anchor="start"><tspan font-weight="700">Write the number.</tspan> The shell assumes 1 mm (red line).</text>
+  <text class="body" x="75.3" y="207.2" text-anchor="start">On a different line: set usb_overhang in build_pet.py to your number,</text>
+  <text class="body" x="75.3" y="211.4" text-anchor="start">run it again and print the new shell.</text>
+  <text class="head" x="15" y="230" text-anchor="start">A3  Battery: is it small enough?</text>
+  <rect class="outline" x="21" y="242" width="32" height="20.5" rx="0"/>
+  <line class="mark" x1="21" y1="242" x2="18" y2="242"/>
+  <line class="mark" x1="21" y1="242" x2="21" y2="239"/>
+  <line class="mark" x1="21" y1="262.5" x2="18" y2="262.5"/>
+  <line class="mark" x1="21" y1="262.5" x2="21" y2="265.5"/>
+  <line class="mark" x1="53" y1="242" x2="56" y2="242"/>
+  <line class="mark" x1="53" y1="242" x2="53" y2="239"/>
+  <line class="mark" x1="53" y1="262.5" x2="56" y2="262.5"/>
+  <line class="mark" x1="53" y1="262.5" x2="53" y2="265.5"/>
+  <text class="tiny" x="37" y="253.25" text-anchor="middle">32 x 20.5 mm</text>
+  <line class="mark" x1="18" y1="271.5" x2="56" y2="271.5"/>
+  <line class="mark" x1="18" y1="276.8" x2="56" y2="276.8"/>
+  <text class="tiny" x="58" y="275.15" text-anchor="start">5.3 mm</text>
+  <text class="body" x="75.3" y="240" text-anchor="start">Lay the cell flat in the box, with its protection board and tape.</text>
+  <text class="body" x="75.3" y="244.2" text-anchor="start"><tspan font-weight="700">Pass:</tspan> you can still see the line all the way round.</text>
+  <text class="body" x="75.3" y="248.4" text-anchor="start">Then stand it on its long edge between the two lines below the box.</text>
+  <text class="body" x="75.3" y="252.6" text-anchor="start"><tspan font-weight="700">Pass:</tspan> both lines still show. Do not squeeze the cell.</text>
+  <text class="body" x="75.3" y="256.8" text-anchor="start">The voltage part of A3 still needs the multimeter: 3.6 to 4.2 V.</text>
+  <text class="body" x="75.3" y="261" text-anchor="start">A swollen cell is a fail whatever its size.</text>
+  <text class="tiny" x="15" y="287" text-anchor="start">Made by clink/cad/draw_fit_card.py from the numbers in build_pet.py. Design, not a product: never built, not for sale.</text>
+</svg>

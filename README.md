@@ -171,7 +171,7 @@ If you build one, the filled-in bench log is the most useful thing you can send 
 | `clink/firmware/clink_pet/` | The Arduino sketch for the ESP32-C3 SuperMini |
 | `clink/firmware/host_test/` | The test that runs the firmware's files on a PC against the simulator |
 | `clink/flash/` | The browser flasher page and its two manifests |
-| `clink/cad/` | The script that builds the shell and checks every clearance, its output, and `clink/cad/draw_assembly.py`, which draws the assembly picture in the build guide from the same numbers |
+| `clink/cad/` | The script that builds the shell and checks every clearance, its output, `clink/cad/draw_assembly.py`, which draws the assembly picture in the build guide from the same numbers, and `clink/cad/draw_fit_card.py`, which draws a page to print (`clink/docs/fit_card.pdf`) for checking the screen, the board and the battery on paper when there are no calipers |
 | `clink/docs/` | Build guide, shopping list, bench log |
 | `clink/design.md` | How the two web pages look and why: colours, type, what is not allowed |
 

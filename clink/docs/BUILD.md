@@ -70,7 +70,7 @@ Note on the total: lines 1-5 are linked (Rp 135,800), the rest are estimates (Rp
 Shopping list for the pair, one line per part with quantities and links: `clink/docs/prototype_kit_x2.csv`
 (Rp 321,600; Rp 263,600 with the cheaper untested cell).
 
-Tools: soldering iron with a fine tip, flux, tweezers, multimeter, calipers, 3D printer or print service, USB-C data cable.
+Tools: soldering iron with a fine tip, flux, tweezers, multimeter, calipers (or the paper fit card, see the bench log), 3D printer or print service, USB-C data cable.
 
 ### Telling the small parts apart (line 9)
 
@@ -315,12 +315,17 @@ Shake too sensitive or too deaf? Change `SHAKE_PULSES` (default 4 switch closure
 Print or open `clink/docs/bench_log.csv` and fill in one column per pet. It holds the same 27 rows as this table.
 Do them in this order; do not go on past a failed check in groups B and C (they protect the battery).
 
+No calipers? Print `clink/docs/fit_card.pdf` on A4 at 100 % and lay a bank card on its test box first.
+It puts checks A1 to A3 on paper: an outline for each part and lines to read against. Paper reads to about
+0.5 mm, so calipers are still better, and the card has not been tried on a real part either.
+It is drawn by `clink/cad/draw_fit_card.py` from the same numbers as the shell.
+
 | # | Check | How | Pass mark | If it fails |
 |---|---|---|---|---|
 | | **On arrival** | | | |
-| A1 | OLED lit-area offset | Calipers: lit-area centre above the board centre, mm | Write the number. 2.0 mm is what the shell assumes | Set oled_aa_offset_y in clink/cad/build_pet.py to your number, re-run it, print the new files |
-| A2 | USB-C overhang | Calipers: USB-C mouth past the SuperMini board edge, mm | Write the number. 1.0 mm is what the shell assumes | Set usb_overhang in clink/cad/build_pet.py, re-run it, print the new files |
-| A3 | Battery size and voltage | Calipers and multimeter | At most 5.3 x 20.5 x 32 mm with its protection board; 3.6 to 4.2 V; not swollen | Bigger: set bat_t, bat_h, bat_w in build_pet.py and re-run (it re-checks every clearance). Under 3.0 V or swollen: do not use the cell |
+| A1 | OLED lit-area offset | Calipers or the fit card: lit-area centre above the board centre, mm | Write the number. 2.0 mm is what the shell assumes | Set oled_aa_offset_y in clink/cad/build_pet.py to your number, re-run it, print the new files |
+| A2 | USB-C overhang | Calipers or the fit card: USB-C mouth past the SuperMini board edge, mm | Write the number. 1.0 mm is what the shell assumes | Set usb_overhang in clink/cad/build_pet.py, re-run it, print the new files |
+| A3 | Battery size and voltage | Calipers or the fit card, and a multimeter | At most 5.3 x 20.5 x 32 mm with its protection board; 3.6 to 4.2 V; not swollen | Bigger: set bat_t, bat_h, bat_w in build_pet.py and re-run (it re-checks every clearance). Under 3.0 V or swollen: do not use the cell |
 | | **Before wiring** | | | |
 | B1 | Charger resistor changed | Replace the resistor marked 122 with 10 k, the four pictured steps in section 3 | Ohms across the new part: 9.5 to 10.5 k (4.7 k at most, only if the cell allows 1 C) | Cannot find it: it is the resistor between pin 2 of the TP4056 chip and ground. Do not connect the battery until it is changed |
 | B2 | Charge current | Multimeter in series with the battery, USB power on IN+ | About 0.13 A (0.10 to 0.16 A) | Above 0.16 A: unplug, the resistor is not 10 k. Below 0.10 A: the cell may be nearly full (current falls above 4.1 V); retest on a cell near 3.7 V |
@@ -354,6 +359,17 @@ Do them in this order; do not go on past a failed check in groups B and C (they 
 
 Nobody has run these checks yet. The pass marks come from the design and from datasheet behaviour, so a
 failed check may mean the design is wrong, not your build. Report it either way.
+
+The pass marks are not equally sure. Least certain first:
+
+- **E2 and E5** (near versus 1 m). The meet rule only works if the signal drops clearly within 1 m.
+  No reading exists; the meet level of -50 is a default, not a measurement.
+- **C4** (sleep under 1 mA). The 0.3 mA in section 8 is assumed for this board. An always-on LED can push it past the mark.
+- **E6** (touch through the 1.8 mm wall). It rests on sellers' notes, not on the chip's datasheet (section 7).
+- **F3** (3 to 10 days). A sum of three assumed currents, so it moves with C4, C5 and C6.
+- **A1 and A2**. The 2.0 mm and 1.0 mm are assumed for unbranded boards, and sellers ship more than one layout.
+
+Firmest: B1 and B2, which follow the charger chip's datasheet, and D1 to D7, whose rules pass the PC test of the firmware (the wiring is still yours to get right).
 
 ## 8. Battery life (estimates - measure yours)
 
