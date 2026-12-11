@@ -155,6 +155,13 @@
     .quick a { font-size: 12px; letter-spacing: 0.02em; }
     .newface { top: 36px; right: 6px; font-size: 11px; }
   }
+  /* 320 px phones: the header gives back the height its extra line took, so both pets stay in the first view */
+  @media (max-width: 340px) {
+    header { padding-top: 34px; padding-bottom: 10px; }
+    header::before { top: 8px; }
+    h1 { font-size: 40px; }
+    .brand p { font-size: 14.5px; line-height: 1.35; }
+  }
 </style>
 </head>
 <body>
@@ -162,7 +169,7 @@
 <header>
   <div class="brand">
     <h1>Clink</h1>
-    <p>A pocket pet that makes friends. Shake two together and they remember each other. No app.</p>
+    <p>A pocket pet that makes friends. Shake two together and they remember each other. <span id="promise">No Wi-Fi network, no server, no account.</span></p>
     <ul class="spec">
       <li>45.6 x 48.3 x 19.5 mm</li>
       <li>Parts Rp 160,800</li>

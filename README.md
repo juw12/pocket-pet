@@ -23,8 +23,13 @@ This is a design that has been checked on a computer. It is not a finished produ
 - **Battery life is an estimate** (3 to 10 days). No current has been measured.
 - **Not for sale.** A radio product may not be sold in Indonesia without a radio certificate (SDPPI), and this
   one has none. Nothing here is an offer.
-- "Clink" is a working name. Two web searches found no toy, virtual pet or desk robot sold under it, but the
-  word is used by businesses in other fields and no trademark search has been done, so it may still change.
+- "Clink" is a working name and will probably change before anything is sold. A search on 11 Dec 2026
+  (through a search tool, not in the registers themselves) found the word registered in the United States for
+  paddle-ball games ([class 28](https://www.trademarkelite.com/trademark/trademark-detail/98912822/CLINK)) and
+  for money software ([class 9](https://www.trademarkia.com/clink-86885701)), an
+  [EU application](https://www.trademarkelite.com/europe/trademark/trademark-detail/019422671/CLINK) in class 9,
+  and an earbud brand in India ([Clink Audio](https://clinkaudio.com/)). No toy pet or desk robot under the name
+  was found. Indonesia's register (PDKI) could not be read: its search page stayed empty in three tries.
 
 ## How this differs
 
@@ -34,10 +39,10 @@ corrected it. Prices and features were read on 9 and 10 Dec 2026; the last colum
 
 | Product | Price | What it is | Meets another one in person? | How this was read |
 |---|---|---|---|---|
-| [Tamagotchi Connection](https://tamagotchi.com/) (2024 re-release) | US$29.99-32.99 list | Virtual pet on a key chain | Yes: two units connect by infrared at about 10 cm, for games, gifts and visits | A search tool citing the maker's pages |
+| [Tamagotchi Connection](https://tamagotchi.com/) (2024 re-release) | US$29.99-32.99 list; Rp 299,400-499,000 at [Kidz Station](https://www.kidzstation.co.id/id/products/tamagotchi-connection-flower-tgc2782970) in Indonesia | Virtual pet on a key chain | Yes: two units connect by infrared at about 10 cm, for games, gifts and visits | A search tool citing the maker's pages, and the shop's pages on 10 and 11 Dec 2026 (shown as out of stock on the 11th). The shop's page did not open from the author's network |
 | [Michi](https://kodingyuk.id/produk/michi) (KodingYuk, Indonesia) | from Rp 599,000, pre-order, "Hadir 2027" | Desk robot cat with a screen face | Yes: "Kalau ada Michi lain di dekatnya, mereka saling sapa, tukar cerita, dan kasih oleh-oleh." | The maker's page, opened by the author. Not shipping yet. |
 | [Pixel-Pets](https://github.com/marceld23/Pixel-Pets) | free, open source, for M5Stack boards | Pixel pet firmware | Yes: "two pets in range pair with a synchronised tap and exchange gifts" | Its README, opened by the author |
-| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back" | A search tool; the maker's pages did not open from the author's network |
+| [AIBI Pocket](https://living.ai/store/) | US$249 | Pocket robot with a screen face, voice and app | Yes. Its [voice-command page](https://living.ai/voice-commands-aibi-english/) says two AIBIs become friends "by placing two AIBIs back to back", and its manual ([a copy](https://device.report/manual/14726648)): "Just put AIBI back to back, AIBI will automatically add friends" | A search tool, on 10 and 11 Dec 2026; neither page opened from the author's network |
 | [Eilik](https://www.eilikrobot.com/products/eilik/) | US$140-169 | Desk robot with arms | Yes, two Eiliks interact, on a desk | The maker's page |
 | [Dasai Mochi 3](https://dasai.com.au/products/mochi-3) | A$85 | Screen face with a gyro, about 8 h battery | None found: not on the product page, and a search found no statement from the maker | The maker's page and a search tool |
 | [QBIT](https://github.com/SeanChangX/QBIT) | free firmware, source open for non-commercial use (CC BY-NC-SA 4.0); runs on the same ESP32-C3, OLED and touch parts as the Mochi boards | Desk robot face with an online network | Not in person. Owners become friends and send short "poke" messages through its server, over Wi-Fi, with an account. The firmware has no code for two units to sense each other | Its source, read by the author at commit `86be48b` (10 Dec 2026) |
@@ -68,7 +73,8 @@ QBIT is ahead too: it runs on those same boards today and its README counts 269 
 (10 Nov 2026). Its friends are made online, not by two units meeting.
 
 What owners of the expensive ones say, from [one owner forum thread](https://forums.living.ai/t/aibi-owners-list-your-personal-reviews-and-experience-here/12991)
-and two written reviews (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
+and two written reviews, one of Eilik on mia-cat.com and one of AIBI on infoquu, both read through a search
+tool with no page address kept (thin evidence, a handful of people): they get "boring quite quickly", the battery lasts
 about 1 to 1.5 hours, and the favourite moment is watching two units interact.
 
 Limits of this comparison: it is two rounds of web search on two days, in English and Indonesian, and one
@@ -102,8 +108,9 @@ tools it needs, and reports a missing tool as SKIP, never as a pass).
 | The same test gives the same answer elsewhere | identical on 5 compiler and machine setups, see "Second compiler" below | `.github/workflows/verify.yml` |
 | The firmware fits the chip | compiles for the ESP32-C3 at 1,028,759 bytes, 78 % of the app partition; the Mochi-board build is 1,028,065 bytes, 78 % | `clink/firmware/build/compile_report.json` |
 | The parts fit the shell | 12 of 12 scripted CAD checks: valid solids, zero interference with 15 part stand-ins, clearances at least 0.5 mm | `clink/cad/build_pet.py`, report in `clink/cad/out/check_report.json` |
-| The simulator works on a phone | 100 of 100 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; on short phone screens (390 x 664, 360 x 640, 320 x 568) the big button and both pets are in view without scrolling; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces; at 150 cm apart both call, nobody answers and neither gains a friend | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
+| The simulator works on a phone | 103 of 103 browser checks pass: no sideways scroll from 320 to 1440 px, light and dark; on short phone screens (390 x 664, 360 x 640, 320 x 568) the big button, both pets and the line "No Wi-Fi network, no server, no account" are in view without scrolling; two pets meet within 6 s of one tap; five taps on the one big button unlock all three faces; at 150 cm apart both call, nobody answers and neither gains a friend | `clink/simulator/check_page.py`, report in `clink/simulator/out/page_report.json` |
 | The settings typed over USB accept only valid values | 23,449 of 23,449 checks pass on a PC: every `meet` value from -200 to 100, every set of three pins from -1 to 22, and the brain's yes or no at every level. Never run on a board. | `clink/firmware/host_test/run_host_test.py console`, report in `clink/firmware/host_test/out/console_test_report.json` |
+| The licence notices name what is in the ready-made firmware | 4 of 4 parts are listed at the versions in the compiler report, with the BSD and MIT texts; this checks the list, not the legal reading | `python verify.py`, file `THIRD_PARTY_LICENSES.md` |
 
 None of these rows tests the real pet. They show the design is consistent with itself.
 
@@ -164,7 +171,7 @@ If you build one, the filled-in bench log is the most useful thing you can send 
 | `clink/firmware/clink_pet/` | The Arduino sketch for the ESP32-C3 SuperMini |
 | `clink/firmware/host_test/` | The test that runs the firmware's files on a PC against the simulator |
 | `clink/flash/` | The browser flasher page and its two manifests |
-| `clink/cad/` | The script that builds the shell and checks every clearance, and its output |
+| `clink/cad/` | The script that builds the shell and checks every clearance, its output, and `clink/cad/draw_assembly.py`, which draws the assembly picture in the build guide from the same numbers |
 | `clink/docs/` | Build guide, shopping list, bench log |
 | `clink/design.md` | How the two web pages look and why: colours, type, what is not allowed |
 
@@ -177,8 +184,10 @@ The compiled firmware also contains other people's code, each under its own lice
 each project's licence file): the [Arduino core for ESP32](https://github.com/espressif/arduino-esp32/blob/master/LICENSE.md)
 (LGPL 2.1), [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306/blob/master/license.txt) and
 [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library/blob/master/license.txt) (BSD), and
-[Adafruit BusIO](https://github.com/adafruit/Adafruit_BusIO/blob/master/LICENSE) (MIT). No check in `verify.py`
-covers licences, and nobody qualified has reviewed them. An earlier version of the build guide said "no GPL
+[Adafruit BusIO](https://github.com/adafruit/Adafruit_BusIO/blob/master/LICENSE) (MIT). Their notices, which
+must travel with the ready-made binaries, are copied in `THIRD_PARTY_LICENSES.md`. `python verify.py` checks
+only that this file lists every part and version in the compiler report; it does not check the legal reading,
+and nobody qualified has reviewed it. An earlier version of the build guide said "no GPL
 libraries, so you may sell products with it"; that skipped the LGPL core and is withdrawn.
 
 Built by Juwen Lie with an AI coding assistant. Not a product of any employer.

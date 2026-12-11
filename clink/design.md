@@ -3,7 +3,7 @@
 This file is the brief for the two web pages: `clink/simulator/index.html` and `clink/flash/index.html`.
 Change the look here first, then in the pages.
 
-"Clink" is a working name. Two web searches found no toy, virtual pet or desk robot with that name. No trademark search was done.
+"Clink" is a working name. Two web searches found no virtual pet or desk robot with that name. A look at public trademark records on 11 Dec 2026 did find a US registration for "Clink" in the toy class (a paddle-ball toy) and filings in other classes; the Indonesian register was not readable. The list is in the README. This was a look, not a clearance.
 
 ## The idea
 

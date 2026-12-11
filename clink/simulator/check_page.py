@@ -18,8 +18,9 @@ Checked at 390 px light and 1440 px dark, tapping only the big button:
   both still have 0 friends; "Back to 10 cm" and one tap on the big button: they meet again.
   each face badge carries its name: wink, star, cat.
 Checked on three short phone screens (390 x 664, 360 x 640, 320 x 568), without scrolling:
-  the big button and both drawn pets are fully in view; one tap, and two links (parts cost, flasher) show
-  in view, each at least 44 px tall; the pets do not move when the links appear.
+  the big button and both drawn pets are fully in view, and so is the line "No Wi-Fi network, no server,
+  no account."; one tap, and two links (parts cost, flasher) show in view, each at least 44 px tall; the
+  pets do not move when the links appear.
 """
 import datetime
 import json
@@ -45,6 +46,8 @@ FOLD = """
     button: box(document.getElementById('shakeBoth')),
     drawings: [...document.querySelectorAll('canvas.body')].map(box),
     petTop: box(document.querySelector('.pet')).top,
+    promise: box(document.getElementById('promise')),
+    promiseText: document.getElementById('promise').textContent,
     links: links.map(box),
     linksShown: links.length === 2 && links.every((a) => getComputedStyle(a).visibility === 'visible'),
     friends: [...document.querySelectorAll('.pet .status')].map(
@@ -269,6 +272,9 @@ def main():
                 "big button fully in view without scrolling": before["scrollY"] == 0 and in_view(before["button"], before),
                 "both drawn pets fully in view": len(before["drawings"]) == 2 and all(
                     in_view(box, before) for box in before["drawings"]),
+                "the first view says: no Wi-Fi network, no server, no account": (
+                    in_view(before["promise"], before) and before["promise"]["height"] > 0
+                    and before["promiseText"] == "No Wi-Fi network, no server, no account."),
             }}
             page.click("#shakeBoth")
             met = None

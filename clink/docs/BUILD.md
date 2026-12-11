@@ -115,6 +115,8 @@ Three rules for this build:
 Files: `clink/cad/out/clink_tub_print.stl` (front, already face-down) and `clink/cad/out/clink_lid_print.stl` (back, already flat).
 
 - PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15-20 % infill, no supports.
+- No sliced file is included. A sliced file fits one printer and one filament, and no slicer was run for this
+  project. Both STL files already lie the right way up: load them, pick the settings above, slice.
 - Turn on "elephant foot compensation" (about 0.15 mm) so the screen window stays crisp.
 - **Before printing, measure your OLED module.** The window position assumes the lit area sits 2.0 mm above the PCB centre. Modules differ by about +/-1.5 mm. If yours differs, change `oled_aa_offset_y` in `clink/cad/build_pet.py` and re-run it (it re-checks every clearance and rewrites the STL files).
 - Also check `usb_overhang` (assumed 1.0 mm): how far the USB-C mouth sticks out past the SuperMini PCB edge.
@@ -132,6 +134,9 @@ The chip takes its charge current from one resistor between its pin 2 (PROG) and
 Do it with **no battery and no USB connected**. The part is about 1.6 x 0.8 mm (size 0603) or 2.0 x 1.25 mm
 (0805). Tape the module to the table first.
 
+**First time with an iron?** Do steps 1 and 2, skip step 3 and fit an ordinary leaded 10 k instead: the "Easier way"
+under the table. It is the same circuit with nothing tiny to place.
+
 | Step | Do | You should see | If not |
 |---|---|---|---|
 | 1. Find it | Multimeter on ohms: one probe on pin 2 of the chip (the dot marks pin 1), the other on each end of the resistor marked `122` | About 0 ohms to one end. Across the resistor: 1.1 to 1.3 k | No `122` on the board: test every small resistor near the chip the same way. The one that reads about 0 to pin 2 is it |
@@ -139,9 +144,10 @@ Do it with **no battery and no USB connected**. The part is about 1.6 x 0.8 mm (
 | 3. Fit the 10 k | Melt a little solder onto **one** pad. Hold the new part (marked `103`) in tweezers, melt that pad again and slide the part into it. Take the iron away, hold still for 2 seconds. Then solder the other end | The part lies flat, and both ends have a small shiny slope of solder | Part stands up on one end: melt the soldered end again and press it down with the tweezers |
 | 4. Measure | Ohms across the new part | **Pass: 9.5 to 10.5 k** | Under 2 k: the old part is still there, or solder bridges the two pads. No reading: one end is not soldered |
 
-No surface-mount 10 k? Bend the legs of an ordinary leaded 10 k and solder them to the same two pads. Step 4 is
-the same. A pad came off? Solder the resistor leg straight to pin 2 of the chip on one side and to the `IN-`
-pad on the other.
+**Easier way, with no tiny part to place:** do steps 1 and 2, then use an ordinary leaded 10 k instead of the
+`103` part. Bend its legs flat, cut them to about 3 mm, and solder one leg to each bare pad. Put tape over it so
+the legs cannot touch anything else. Step 4 is the same. A pad came off? Solder the resistor leg straight to
+pin 2 of the chip on one side and to the `IN-` pad on the other.
 
 4.7 k (about 255 mA, 1 C) is the fastest you should go, and only if the cell's datasheet allows 1 C.
 
@@ -194,13 +200,20 @@ bench log below, come first:
 
 ## 5. Assembly order
 
+![Where each part goes, in four pictures: screen and touch board; battery, shake switch, motor and slide switch; the two boards and the screws; a cut through the middle](img/assembly_steps.svg)
+
+The first three pictures look into the open front shell from the back, lying face-down on the table. Seen that
+way the USB notch is on your right. The picture is drawn by `clink/cad/draw_assembly.py` from the same numbers
+as the shell, so sizes and places are to scale (1 mm is 4.4 px); the part outlines are the simple boxes the
+clearance check uses, and real parts differ a little. Nobody has assembled one yet.
+
 1. OLED: screen down into the front shell, between the four corner ribs. Fix with two small pieces of foam tape on the PCB corners. No glue on the glass.
 2. TTP223: flat against the inside of the top wall (between the ears) with foam tape, pad facing the wall. This is the "pat the head" spot.
 3. Battery: on foam tape behind the OLED. Keep the soldering iron away from it; solder the battery wires last.
 4. SW-18010P: lying above the battery, fixed with a dot of hot glue on its body (not the spring end).
-5. Coin motor: its own adhesive pad on the right inner wall.
+5. Coin motor: its own adhesive pad on the side wall away from the USB notch (on your left in the picture).
 6. Slide switch: lever through the slot in the bottom wall between the feet, dot of glue on the body.
-7. SuperMini and TP4056: on the lid side. The lid ribs locate the SuperMini and take the push when you plug in USB. The USB-C mouth lines up with the notch in the left wall.
+7. SuperMini and TP4056: on the lid side. The lid ribs locate the SuperMini and take the push when you plug in USB. The USB-C mouth lines up with the notch in the side wall (on your right in the picture; on the left when you look at the pet's face).
 8. Close the lid with four M2 x 8 screws into the ears and feet. Do not over-tighten; they cut their own thread in the plastic.
 
 Depth check from CAD: the cavity is 15.9 mm deep, the parts stack is 13.26 mm, leaving 2.64 mm for tape and wires. Keep wires short.
@@ -287,8 +300,9 @@ This command is new: its rules pass a PC test (see "Settings console" below) and
 never run on a board.
 
 Touch not working through the wall? Sellers' notes and tutorials say these modules sense a finger through
-about 2 to 5 mm of plastic when the pad lies flat against it with no air gap. That figure is not in the chip's
-datasheet and was not measured here. If yours does not react: press the module flat against the wall, then
+about 2 to 5 mm of plastic when the pad lies flat against it with no air gap. The pages behind that figure
+were not kept, so it is hearsay: it is not in the chip's datasheet and was not measured here. The wall at the
+pad is 1.8 mm. If yours does not react: press the module flat against the wall, then
 thin the wall locally. Then look at the module's two empty capacitor pads. The chip's datasheet says it is
 most sensitive with no capacitor there, and a capacitor of up to 50 pF makes it **less** sensitive
 (https://www.tontek.com.tw/uploads/product/245/TTP223-HA6_V1.1_EN.pdf). So remove a capacitor if one is fitted; add one only if the pad fires by itself.

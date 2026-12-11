@@ -264,6 +264,28 @@ def check_front_door():
            else "hardware, print, sale and certificate limits are in the first 45 lines")
 
 
+def check_licence_notices():
+    name = "licence notices list what the compiler report names"
+    notices_path = ROOT / "THIRD_PARTY_LICENSES.md"
+    if not notices_path.exists():
+        record(name, "FAIL", "THIRD_PARTY_LICENSES.md is missing")
+        return
+    notices = notices_path.read_text(encoding="utf-8")
+    report = load(ROOT / "clink" / "firmware" / "build" / "compile_report.json")
+    wanted = {"Arduino core for ESP32": report["esp32_core"]}
+    wanted.update(report["libraries"])
+    rows = [line for line in notices.splitlines() if line.startswith("|")]
+    problems = [f"{part} {version} has no row" for part, version in wanted.items()
+                if not any(part in row and f"| {version} |" in row for row in rows)]
+    for phrase, licence in (("Redistribution and use in source and binary forms", "BSD"),
+                            ("Permission is hereby granted, free of charge", "MIT")):
+        if phrase not in notices:
+            problems.append(f"the {licence} notice text is not in the file")
+    record(name, "FAIL" if problems else "PASS", "; ".join(problems)
+           or f"{len(wanted)} of {len(wanted)} parts at the compiled versions, BSD and MIT texts present; "
+              "this checks the list, not the legal reading")
+
+
 def check_public_tree():
     name = "no business files in this tree"
     bad = [str(path.relative_to(ROOT)) for path in ROOT.rglob("*")
@@ -273,7 +295,8 @@ def check_public_tree():
 
 if __name__ == "__main__":
     for step in (check_rules, check_cross_check, check_console, check_simulator_page, check_cad, check_compile,
-                 check_flasher, check_documents, check_front_door, check_public_tree):
+                 check_flasher, check_licence_notices, check_documents, check_front_door,
+                 check_public_tree):
         try:
             step()
         except Exception as error:  # one broken step must not hide the others
