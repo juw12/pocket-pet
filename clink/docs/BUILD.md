@@ -35,7 +35,7 @@ Check everything in this repository that can be checked without hardware: `pytho
 | Step | Time | Basis |
 |---|---|---|
 | Wait for parts | days | marketplace delivery |
-| Print two shells (4 parts) | about 2 to 3 hours of printer time, *est.* | about 16 g of PLA per pet at a typical 10 to 15 g per hour; **nothing was sliced**, your slicer's number replaces this |
+| Print two shells (4 parts) | about 3 h 20 min of printer time, by the slicer | PrusaSlicer 2.9.0 with the settings in section 2 and its built-in defaults for the rest: 1 h 41 min and 14.3 g per pet (`clink/cad/out/slice_report.json`). Your printer's own profile will give another number. **Nothing was printed** |
 | Arrival checks and charger change (A1-B2) | 30 min for two | *est.* |
 | Solder and assemble | 40 min per pet | *est.*; check F1 in the bench log records the real time |
 | Flash and first tests (D1-D7) | 20 min for two | *est.* |
@@ -61,7 +61,7 @@ Prices are Indonesian retail, seen 9 Dec 2026. Lines marked *est.* had no checka
 | 9 | S8050 NPN, 1N5817 Schottky x2, resistors 1 k, 10 k, 10 k | 1 set | 3,000 | *est.* |
 | 10 | M2 x 8 countersunk self-tapping screws | 4 | 2,000 | *est.* |
 | 11 | 30 AWG silicone wire, 1 mm foam tape, solder | - | 3,000 | *est.* |
-| 12 | PLA for the shell, about 16 g | - | 4,000 | *est.* at Rp 250,000 per kg on your own printer. A print service at Rp 1,500-3,000 per gram (*est.*) makes this Rp 24,000-48,000. |
+| 12 | PLA for the shell, about 16 g | - | 4,000 | *est.* at Rp 250,000 per kg on your own printer. The slicer's figure is 14.3 g (section 2); 16 g stays as the budget. A print service at Rp 1,500-3,000 per gram (*est.*) makes this Rp 24,000-48,000. |
 | 13 | Lanyard or bag strap | 1 | 3,000 | *est.* |
 | | **Total, own printer** | | **160,800** | 135,800 linked + 25,000 estimated |
 
@@ -115,8 +115,12 @@ Three rules for this build:
 Files: `clink/cad/out/clink_tub_print.stl` (front, already face-down) and `clink/cad/out/clink_lid_print.stl` (back, already flat).
 
 - PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15-20 % infill, no supports.
-- No sliced file is included. A sliced file fits one printer and one filament, and no slicer was run for this
-  project. Both STL files already lie the right way up: load them, pick the settings above, slice.
+- No sliced file is included: a sliced file fits one printer and one filament. Both STL files already lie the
+  right way up: load them, pick the settings above, slice.
+- Both files were sliced once as a check (`clink/cad/slice_check.py`: PrusaSlicer 2.9.0, the settings above, its
+  built-in defaults for the rest, no printer profile). Both slice without an error and with supports off:
+  front 10.74 g in 1 h 15 min over 88 layers, back 3.60 g in 26 min over 26 layers. The slicer bridges a few spans
+  (about 3 % of the front's filament, 6 % of the back's). Whether those bridges come out clean is for the first real print.
 - Turn on "elephant foot compensation" (about 0.15 mm) so the screen window stays crisp.
 - **Before printing, measure your OLED module.** The window position assumes the lit area sits 2.0 mm above the PCB centre. Modules differ by about +/-1.5 mm. If yours differs, change `oled_aa_offset_y` in `clink/cad/build_pet.py` and re-run it (it re-checks every clearance and rewrites the STL files).
 - Also check `usb_overhang` (assumed 1.0 mm): how far the USB-C mouth sticks out past the SuperMini PCB edge.

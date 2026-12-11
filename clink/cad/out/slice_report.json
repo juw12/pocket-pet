@@ -1,0 +1,57 @@
+{
+ "slicer": "PrusaSlicer-2.9.0 based on Slic3r (with GUI support)",
+ "settings": {
+  "nozzle-diameter": "0.4",
+  "layer-height": "0.2",
+  "first-layer-height": "0.2",
+  "perimeters": "3",
+  "fill-density": "15%",
+  "filament-diameter": "1.75",
+  "filament-density": "1.24",
+  "temperature": "210",
+  "first-layer-temperature": "215",
+  "bed-temperature": "60",
+  "first-layer-bed-temperature": "60",
+  "elefant-foot-compensation": "0.15"
+ },
+ "everything_else": "PrusaSlicer built-in defaults, no printer profile",
+ "parts": {
+  "clink_tub_print": {
+   "filament_g": 10.74,
+   "print_time": "1h 15m 22s",
+   "print_time_s": 4522,
+   "layers": 88,
+   "supports": 0,
+   "share_of_filament_by_kind_percent": {
+    "Bridge infill": 3.3,
+    "External perimeter": 43.6,
+    "Internal infill": 0.2,
+    "Perimeter": 34.6,
+    "Skirt/Brim": 0.0,
+    "Solid infill": 15.5,
+    "Top solid infill": 2.8
+   }
+  },
+  "clink_lid_print": {
+   "filament_g": 3.6,
+   "print_time": "25m 36s",
+   "print_time_s": 1536,
+   "layers": 26,
+   "supports": 0,
+   "share_of_filament_by_kind_percent": {
+    "Bridge infill": 5.9,
+    "External perimeter": 25.3,
+    "Internal infill": 2.2,
+    "Perimeter": 34.3,
+    "Skirt/Brim": 0.1,
+    "Solid infill": 25.9,
+    "Top solid infill": 6.2
+   }
+  }
+ },
+ "one_pet": {
+  "filament_g": 14.34,
+  "print_time_s": 6058
+ },
+ "limits": "a slicer estimate for a generic printer; nothing was printed; the G-code is not kept"
+}
