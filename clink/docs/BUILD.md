@@ -69,6 +69,12 @@ Note on the total: lines 1-5 are linked (Rp 135,800), the rest are estimates (Rp
 
 Shopping list for the pair, one line per part with quantities and links: `clink/docs/prototype_kit_x2.csv`
 (Rp 321,600; Rp 263,600 with the cheaper untested cell).
+The same list as a page to order from, with a shop search link and a "check before paying" note per part:
+`clink/docs/order_x2.md`.
+
+**Pins.** The shell has 1.0 mm of room behind the screen board, then the battery. A screen that comes with its
+pin strip soldered on does not fit as it is: buy one with loose pins, or cut the pins flush on the back and
+solder the wires to the stubs. No pin strips on the SuperMini or the touch board either.
 
 Tools: soldering iron with a fine tip, flux, tweezers, multimeter, calipers (or the paper fit card, see the bench log), 3D printer or print service, USB-C data cable.
 
