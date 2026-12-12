@@ -21,7 +21,7 @@ Status of this design, honestly:
 
 | Item | Status |
 |---|---|
-| Shell CAD (2 printed parts) | Geometry checked in CAD: valid solids, zero interference with 15 component stand-ins, clearances >= 0.5 mm. **Not printed yet.** |
+| Shell CAD (2 printed parts) | Geometry checked in CAD: valid solids, zero interference with 15 component stand-ins, listed clearances >= 0.3 mm (the smallest gap in the model is 0.20 mm, from the lid to the SuperMini's parts). **Not printed yet.** |
 | Behaviour rules | 49 automated checks pass on the simulator copy of the rules (`clink/simulator/test_core.js`). |
 | Firmware | Compiles for the ESP32-C3 (see "Compile status" at the end of this file). **Never run on hardware.** |
 | Firmware against simulator | The firmware's own C++ files, run on a PC, give the same results as the simulator: 698,831 behaviour lines and 3,652 screen frames identical (see "Firmware against simulator" near the end). A PC run, not the pet. |
