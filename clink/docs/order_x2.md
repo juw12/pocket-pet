@@ -6,6 +6,33 @@ Budget numbers are the build guide's: lines 1 to 5 are prices seen on 9 Dec 2026
 The search links open a shop search, so the price you see is today's. Nobody has bought from this sheet yet.
 Read each listing against the last column before paying. Postage is not in any total.
 
+## Supplier review — 21 Dec 2026, MacBook Pro
+
+**Hold the order.** No signed-in shop session was confirmed. Shopee requested verification. No cart changes, payment or delivery quote. Do not order the display or battery without fit confirmation.
+
+Prices reviewed 21 Dec 2026. A dagger (†) marks a stored page, not a current stock check. All other figures are listing snapshots, not reservations. Original budget and spares below are unchanged.
+
+| Line | Seller and product | Price and stock shown | Fit and next check |
+|---:|---|---|---|
+| 1 | [Mechatron](https://www.tokopedia.com/mechatron/esp32-c3-super-mini-wifi-wireless-bluetooth-esp32-c3-belum-solder-belum-ditest-4e098) | Rp51,000 • sold out | Plain, loose header, untested option. Do not substitute an integrated display or Pro board. |
+| 2 | [Matoa Projects](https://www.tokopedia.com/yan-elektro/0-96-inch-oled-iic-serial-white-oled-display-module-128x64-i2c-ssd1306) | Rp48,000 • stock unknown | SSD1306, white, GND/VCC/SCK/SDA. **No confirmation of unsoldered pins.** Require board dimensions and a side photo showing rear clearance. |
+| 3 | [Jogjarobotika](https://www.jogjarobotika.com/produk/3092/ttp223-capacitive-touch-sensor-module) / [Beetrona](https://tokobeetrona.com/produk/ttp223-touch-sensor-sentuh-capacitive-self-locking-switch) | Rp1,800 • 166 shown; or Rp1,500 • available | Both list the small 15 × 11 mm TTP223. Prefer Jogjarobotika if its charger is confirmed. Verify header and pad position. |
+| 4 | [Jogjarobotika P434](https://www.jogjarobotika.com/produk/6095/tp4056-type-c-usb-to-lithium-battery-charging-module-with-battery-protection) | Rp6,000 • 213 shown | Hold: title says Type-C, instructions say micro USB. Confirm all six pads. Do not use the default 1 A setting without the cell manufacturer’s charge limit. |
+| 5 | [Dingdong Inc](https://www.tokopedia.com/dingdonginc/ding-dong-baterai-501015-501020-501025-501225-501030-502020-501055-502030-502035-503035-batre-ic-protection-universal-lithium-polymer-50mah-75mah-100mah-110mah-120mah-180mah-220mah-250mah-300mah-500mah-box-tws-headphone-earphone-intercom-headset-1732735523342419541) / [Sumber Battery](https://www.tokopedia.com/arenabattery/baterai-lithium-polymer-250mah-3-7volt-0-925wh-tebal-0-5cm-1730809964449138065) | Protected variant unknown; alternate Rp52,000 • 988 shown | Do not use the default size price. Require protected 502030, two leads, and overall dimensions with protection and wrap fitted. Neither listing verifies everything. |
+| 6 | [LCSC C2681585](https://fat.lcsc.com/product-detail/C2681585.html) † | US$0.0621 each at 10+ • 2,780 in cached data | Exact SW-18010P. Not a local quote for two. Confirm two bare legs, fresh stock and shipping. No module substitution. |
+| 7 | [Tutikuminarsih](https://www.tokopedia.com/tutikuminarsih/2pcs-1027-mini-vibration-motors-dc-3v-12000rpm-flat-coin-button-type-micro-dc-vibrating-motor-for-mobile-cell-phone-pager) | Rp113,000 per pair • 998 shown | Omit the optional 1027 motor at this price. Adhesive, two leads and dimensions not all verified. |
+| 8 | [iSeeRobot](https://www.tokopedia.com/isee/ss12d00-g4-toggle-switch-saklar-on-off-2-position-3p-slide-geser-3pin) | Rp1,000 each • 764 shown, minimum 10 | SS12D00 G4 two positions, three pins. Minimum spend Rp10,000. Verify 4 mm lever and body against the drawing. |
+| 9 | [Magenta S8050](https://www.magentaelectronics.com/product/s8050-to-92-straight-pin) / [Eazyfast diode](https://store.eazyfast.com/shop/dioda-schottky-1a-1-a-1n5817-1n5818-1n5819-barrier-rectifier-diode-d) / [CNC resistor packs](https://www.tokopedia.com/cncstorebandung/10x-resistor-1-4w-1-metal-film-value-1k-10k-220-330-4k7-10-100-470-ohm-untuk-arduino-elektronika-diy-1731127932578989630) / [Ofstore 1 kΩ](https://www.tokopedia.com/ofstore/resistor-1-kohm-kilo-ohm-0-25-watt) | S8050 Rp13,875 • 8 shown; diode group Rp590–790; displayed resistor pack Rp3,000; individual 1 kΩ Rp200 • 930 shown | No verified whole lot. Select TO-92 S8050, specifically 1N5817, both 1 kΩ and 10 kΩ leaded resistors. Confirm variant prices. |
+| 10 | [JakartaNotebook • Taffware V80](https://www.jakartanotebook.com/p/taffware-sekrup-m2-fh-self-tapping-screw-carbon-steel-4-20mm-800-pcs-v80-black) | Rp25,100 per 800-piece kit • count unknown | 100 M2 × 8 mm screws in the kit. Verify countersink and tip. Too many for an automatic substitution. |
+| 11 | [Mangstap Shop wire](https://www.tokopedia.com/mangstapshop/silicone-wire-30-awg-per-meter-merah-hitam-putih-biru-kuning-hijau-biru) / [CNC solder](https://cncstorebandung.com/product/timah-solder-roll-kecil-yihan-diameter-0-8-1-roll-3-5-meter-3-5m/) / [CNC tape](https://cncstorebandung.com/product/double-tip-3m/) | Blue wire Rp5,000/m • 23 shown; solder Rp7,300 • sold out; tape sold out | Get a second wire colour. Require 1 mm double-sided foam, not 2 mm. |
+| 13 | [Phone cord](https://www.tokopedia.com/nindyhandycraft/50-yard-tali-hp-1-mm-tali-rrt-roll-tali-giok-tali-gantungan-hp-manik-bca-50-yard-5456b) | Rp16,500 per 50-yard roll • 98 shown | 1 mm cord only, not two finished straps. A sizing lead, not a drop-in substitute. |
+
+### Questions before ordering — not sent
+
+- **Screen:** Halo Kak, untuk dua OLED putih SSD1306 I2C 0,96 inci, pin GND VCC SCL SDA masih terpisah dan belum disolder? Boleh minta foto depan dan belakang serta ukuran PCB? Ruang belakang hanya 1 mm.
+- **Battery:** Untuk dua 502030 250 mAh 3,7 V berkabel dua dan dengan proteksi, apakah ukuran total maksimal 5,3 × 20,5 × 32 mm termasuk papan proteksi? Mohon foto, data arus pengisian dan ongkir.
+- **Charger:** Apakah stok P434 USB-C, bukan micro USB? Boleh minta foto enam pad IN+/IN−, B+/B− dan OUT+/OUT− serta konfirmasi arus pengisian bawaan?
+
 ## Buy these
 
 | # | Part | Order | Budget Rp | Find it | Check before paying |
